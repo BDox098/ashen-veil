@@ -13,8 +13,8 @@ var animation_clock: float = 0.0
 var step_phase: float = 0.0
 var is_moving: bool = false
 # Keep the sprite's feet aligned with the CharacterBody2D ground point.
-var base_sprite_position := Vector2(0.0, -46.5)
-var base_sprite_scale := Vector2(0.58, 0.58)
+var base_sprite_position := Vector2(0.0, -44.0)
+var base_sprite_scale := Vector2(0.64, 0.64)
 
 func set_touch_input(value: Vector2) -> void:
 	touch_input = value.limit_length(1.0)
