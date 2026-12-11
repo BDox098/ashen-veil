@@ -21,3 +21,8 @@ This is a technical greybox, not the final art. The next stages are proper isome
 ## Target platforms
 
 Android first for touch testing; Web export for browser builds; desktop builds later. The HTML prototype remains available at the repository root.
+
+
+## Web preview
+
+After the GitHub Actions workflow completes, open the project Pages site and choose **Запустить новую версию**. The Godot build is published under `/godot/`; the original HTML prototype is preserved under `/legacy/`.
