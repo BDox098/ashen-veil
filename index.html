@@ -521,7 +521,7 @@ function cityUpdate(dt){
  if(held!==null||keys.Space||keys.KeyJ)attack();
 
 }
-function drawCity(){
+function drawCityBase(){
  g.setTransform(2,0,0,2,0,0);R(0,0,480,270,'#0d0b10');
  if(state=='city'){
   cityCam.x=Math.max(0,Math.min(CITY_W-480,p.x-240));cityCam.y=Math.max(0,Math.min(CITY_H-270,p.y-135));
@@ -542,6 +542,14 @@ function drawCity(){
    R(b.x+8,b.y+12,b.w,b.h,'#17131b');R(b.x,b.y,b.w,b.h,'#6b5550');R(b.x+5,b.y+5,b.w-10,b.h-10,'#8a6c5a');
    R(b.x-5,b.y-10,b.w+10,22,'#30232d');R(b.x+2,b.y-7,b.w-4,15,b.kind=='cathedral'?'#51405a':'#49333a');
    for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){R(wx,b.y+35,18,28,'#211d2b');R(wx+3,b.y+38,12,22,'#6b8490');R(wx+8,b.y+38,2,22,'#c9a45c')}
+   // Кровля, каменная кладка и архитектурные акценты
+   R(b.x-8,b.y-14,b.w+16,12,'#201923');R(b.x-5,b.y-18,b.w+10,7,'#59404a');
+   for(let tx=b.x;tx<b.x+b.w;tx+=18){R(tx,b.y-17,12,3,'#76545a');R(tx+3,b.y-14,8,2,'#382832')}
+   for(let ty=b.y+12;ty<b.y+b.h-8;ty+=24){R(b.x+3,ty,b.w-6,1,'#ffffff12');R(b.x+8,ty+10,3,2,'#3b2b30');R(b.x+b.w-12,ty+10,3,2,'#3b2b30')}
+   R(b.x+8,b.y+18,5,b.h-28,'#4b3b40');R(b.x+b.w-13,b.y+18,5,b.h-28,'#4b3b40');
+   R(b.doorX-17,b.doorY-27,34,4,'#211821');R(b.doorX-15,b.doorY-25,30,3,'#b18a58');
+   if(b.kind!='cathedral'){R(b.x+b.w/2-18,b.y+8,36,13,'#241a23');R(b.x+b.w/2-15,b.y+10,30,8,'#9b7952');g.font='7px Georgia';g.textAlign='center';text(b.kind=='tavern'?'ВОРОН':b.kind=='forge'?'КУЗНЯ':b.kind=='shop'?'ТОВАРЫ':'ДОМ',b.x+b.w/2,b.y+17)}
+   for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){glow(wx+9,b.y+51,22,'#e6a45a22');R(wx+3,b.y+38,12,2,'#b8a18a')}
    R(b.doorX-13,b.doorY-24,26,34,'#1b1118');R(b.doorX-9,b.doorY-20,18,28,'#54302c');O(b.doorX+6,b.doorY-7,2,'#e0b552');
    R(b.x+8,b.y+6,b.w-16,3,'#c9a45c');g.font='12px Georgia';g.textAlign='center';text(b.name,b.x+b.w/2,b.y-18);
    if(b.kind=='cathedral'){R(b.x+b.w/2-5,b.y-36,10,26,'#30232d');R(b.x+b.w/2-2,b.y-43,4,22,'#c9a45c')}
@@ -585,6 +593,18 @@ function drawCity(){
  R(427,9,15,11,'#c9a45c');R(430,5,9,5,'#8a6238');R(433,12,3,4,'#3a1b24');R(452,5,4,12,'#d9d3cc');R(460,5,4,12,'#d9d3cc');
  if(pc){g.textAlign='center';text('WASD: ходьба • E: взаимодействие • I: инвентарь • Esc: пауза',240,265);if(near())text('E: '+near(),240,250);return}
  O(stick.x,stick.y,28,'#fff2');O(stick.x+stick.dx*20,stick.y+stick.dy*20,11,'#fff5');buttons();
+}
+function drawCity(){
+ drawCityBase();
+ // Атмосферный слой: мягкая виньетка, туман и летящий пепел
+ g.save();g.setTransform(2,0,0,2,0,0);
+ const shade=g.createRadialGradient(240,128,55,240,128,290);shade.addColorStop(0,'#09070b00');shade.addColorStop(.72,'#09070b22');shade.addColorStop(1,'#050409b8');g.fillStyle=shade;g.fillRect(0,0,480,270);
+ const haze=g.createLinearGradient(0,150,0,270);haze.addColorStop(0,'#b5a2a000');haze.addColorStop(1,'#b5a2a018');g.fillStyle=haze;g.fillRect(0,145,480,125);
+ for(let i=0;i<34;i++){const x=((i*83+time*(7+(i%4)*2))%520)-20;const y=(i*47+Math.sin(time*.7+i)*13+time*(2+i%3))%290;g.globalAlpha=.12+(i%4)*.035;g.fillStyle=i%5==0?'#e6b77a':'#d7c7b5';g.fillRect(x,y,1+(i%3==0?1:0),1)}
+ g.globalAlpha=1;
+ if(state=='city'){g.fillStyle='#160f18cc';g.fillRect(8,8,148,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,147,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText('ВАЛЬДХЕЙМ  •  СУМЕРКИ',16,22)}
+ else {g.fillStyle='#160f18cc';g.fillRect(8,8,132,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,131,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText(currentBuilding?currentBuilding.name.toUpperCase():'ИНТЕРЬЕР',16,22)}
+ g.restore();
 }
 function draw(){if(state=='city'||state=='interior'){drawCity();return}oldDraw()}
 function update(dt){if(state=='city'||state=='interior'){cityUpdate(dt);return}oldUpdate(dt)}
