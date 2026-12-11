@@ -107,7 +107,7 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = preload("res://art/dead_tree.svg")
 	sprite.position = Vector2(0, -205)
-	sprite.scale = Vector2.ONE * (0.48 * scale_factor)
+	sprite.scale = Vector2.ONE * (0.62 * scale_factor)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tree.add_child(sprite)
 
@@ -275,7 +275,7 @@ func _build_player() -> void:
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 4.0
-	camera.zoom = Vector2(1.55, 1.55)
+	camera.zoom = Vector2(1.72, 1.72)
 	player.add_child(camera)
 	camera.make_current()
 
