@@ -432,7 +432,7 @@ func _build_ui() -> void:
 	pad.offset_bottom = -15
 	pad.custom_minimum_size = Vector2(95, 95)
 	layer.add_child(pad)
-	pad.move_changed.connect(player.set_touch_input)
+	pad.move_changed.connect(Callable(player, "set_touch_input"))
 
 func _process(delta: float) -> void:
 	atmosphere_clock += delta
