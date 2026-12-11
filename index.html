@@ -872,29 +872,6 @@ function drawCityBase(){
   sprite(3,p.x,p.y+10+cityStep,1.85,p.fx<0,p.safe>0&&Math.floor(time*16)%2,p.moving);
   // Меч Альрика снова виден в городе — используется штатный клинок боевой сцены.
   sword();
-  // Передняя часть здания — отдельный слой глубины. Когда герой за фасадом,
-  // цоколь и нижние каменные ряды перекрывают его ноги и нижнюю часть плаща.
-  if(state==='city'){
-   for(const b of cityBuildings){
-    const behind=p.y+5<b.y+b.h+10&&p.x>b.x-18&&p.x<b.x+b.w+18;
-    if(!behind)continue;
-    const fy=b.y+b.h-19, bottom=b.y+b.h+12;
-    const fg=g.createLinearGradient(0,fy,0,bottom);
-    fg.addColorStop(0,'#70564e');fg.addColorStop(.35,'#49363b');fg.addColorStop(1,'#211a24');
-    // Цоколь состоит из двух частей: дверной проём и порог остаются свободными.
-    const gap=Math.max(23,(b.kind==='tavern'?25:21));
-    g.fillStyle=fg;
-    for(const [x1,x2] of [[b.x+2,b.doorX-gap],[b.doorX+gap,b.x+b.w-2]]){
-     if(x2<=x1)continue;
-     g.beginPath();g.moveTo(x1,fy);g.lineTo(x2,fy);g.lineTo(x2+10,bottom);g.lineTo(x1+7,bottom);g.closePath();g.fill();
-     g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
-    }
-    for(let bx=b.x+12;bx<b.x+b.w-8;bx+=29){
-     if(Math.abs(bx-b.doorX)<gap+18)continue;
-     R(bx,fy+5,1,13,'#c4a18a35');R(bx+1,fy+5,17,1,'#c4a18a22');
-    }
-   }
-  }
   // Слои перекрытия: если герой идёт за зданием, его кровля скрывает спрайт,
   // как в классических top-down RPG. Впереди здания персонаж остаётся поверх.
   if(state=='city'){
