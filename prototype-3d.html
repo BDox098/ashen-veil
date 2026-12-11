@@ -19,7 +19,7 @@
 <div id="hud"><b>ASHEN VEIL · 3D ARCHITECTURE TEST</b><br>Объёмный дом, стены и физические столкновения<br><span id="hint">WASD / стрелки или сенсорный джойстик. Подойди к двери и нажми «Войти».</span></div>
 <div id="stick"><div id="nub"></div></div><button id="enter">Войти</button>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+let THREE;\ntry { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js'); }\ncatch (firstError) { try { THREE = await import('https://unpkg.com/three@0.164.1/build/three.module.js'); } catch (secondError) { document.querySelector('#hint').textContent = 'Не загрузилась 3D-библиотека. Проверь интернет и обнови страницу.'; document.querySelector('#hud').style.background = '#4b1717ee'; throw secondError; } }\ntry {
 const canvas=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color('#17151a');scene.fog=new THREE.Fog('#17151a',22,48);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(8,13,16);
@@ -110,5 +110,5 @@ document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypo
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;return blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32)}
 const clock=new THREE.Clock();function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const speed=3.5*dt,nx=hero.position.x+dx*speed,nz=hero.position.z+dz*speed;if(!collides(nx,hero.position.z))hero.position.x=nx;if(!collides(hero.position.x,nz))hero.position.z=nz;hero.rotation.y=Math.atan2(dx,dz);const target=new THREE.Vector3(hero.position.x,0,hero.position.z);camera.position.lerp(new THREE.Vector3(target.x+8,13,target.z+16),.055);camera.lookAt(target);renderer.render(scene,camera)}tick();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
+\n} catch (error) { const hint=document.querySelector('#hint'); if(hint) hint.textContent='Ошибка запуска: '+(error?.message||error); const hud=document.querySelector('#hud'); if(hud) hud.style.background='#4b1717ee'; console.error(error); }</script>
 </body></html>
