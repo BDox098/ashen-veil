@@ -114,6 +114,7 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 func _build_village() -> void:
 	_add_ruined_house(_iso(280, -110), 1.0)
 	_add_ruined_house(_iso(-460, 40), 0.82)
+	_add_ruined_chapel(_iso(-760, -560), 0.78)
 	_add_well(_iso(-90, -180))
 	_add_broken_fence(_iso(440, 230))
 	_add_brazier(_iso(-300, 330))
@@ -138,6 +139,27 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	sprite.scale = Vector2(0.72, 0.72)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	house.add_child(sprite)
+
+
+func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
+	var chapel := Node2D.new()
+	chapel.position = at
+	chapel.scale = Vector2.ONE * scale_factor
+	chapel.z_index = int(at.y)
+	add_child(chapel)
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-150, 18), Vector2(0, -42), Vector2(170, 18),
+		Vector2(0, 76)
+	])
+	shadow.color = Color(0.003, 0.006, 0.006, 0.68)
+	chapel.add_child(shadow)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/ruined_chapel.svg")
+	sprite.position = Vector2(0, -205)
+	sprite.scale = Vector2(0.72, 0.72)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	chapel.add_child(sprite)
 
 func _add_well(at: Vector2) -> void:
 	var well := Node2D.new()
