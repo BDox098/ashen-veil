@@ -16,7 +16,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">WASD / стрелки или джойстик. Камера следует за рыцарем.</span></div>
+<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">WASD / стрелки или джойстик. Управление относительно камеры.</span></div>
 <div id="stick"><div id="nub"></div></div><button id="enter">Войти</button>
 <script type="module">
 let THREE;
@@ -160,14 +160,96 @@ box(0,.03,7,3.4,.08,8,mat('#62564a'));for(let x of [-7,7]){box(x,.55,-1,.4,1.1,.
 // interior floor visible through doorway; furnishings
 box(0,.38,0,7.6,.12,5.7,mat('#392d26'));
 box(-2,1,-1,.9,.8,1.5,wood);box(2,1,-1,1.4,.8,.8,wood);box(2,1.55,-1,.12,.3,.12,gold);
-const hero=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,1.15,8),mat('#777c83'));body.position.y=.72;body.castShadow=true;hero.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,8,6),mat('#a3a6a8'));head.position.y=1.38;hero.add(head);const cape=new THREE.Mesh(new THREE.BoxGeometry(.52,.65,.12),mat('#512b2d'));cape.position.set(0,.75,-.24);hero.add(cape);scene.add(hero);hero.position.set(0,0,8);hero.rotation.y=Math.PI;
+
+ // Knight character: layered steel armor, burgundy cloak and a readable sword silhouette
+ const hero=new THREE.Group();
+ const armor=mat('#747d83',.48),armorLight=mat('#aab0b1',.42),armorDark=mat('#343b42',.58),leather=mat('#39251f'),cloth=mat('#542b32'),goldTrim=mat('#b28b55',.55);
+ function part(parent,geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ part(hero,new THREE.CylinderGeometry(.24,.3,.28,8),leather,0,.34,0);
+ const torso=part(hero,new THREE.CylinderGeometry(.29,.37,.66,8),armor,0,.88,0);torso.rotation.z=-.04;
+ part(hero,new THREE.BoxGeometry(.48,.12,.34),armorDark,0,.57,0);
+ part(hero,new THREE.BoxGeometry(.38,.09,.38),goldTrim,0,.54,0);
+ // breastplate and raised central ridge
+ part(hero,new THREE.SphereGeometry(.29,8,7),armorLight,0,1.02,.08).scale.set(1,.92,.72);
+ part(hero,new THREE.BoxGeometry(.055,.48,.035),goldTrim,0,.98,.292);
+ for(let y of [.83,1.02,1.2])part(hero,new THREE.SphereGeometry(.035,7,5),goldTrim,0,y,.292);
+ // helmet, brow, visor and narrow eye slit
+ const helm=part(hero,new THREE.SphereGeometry(.265,9,7),armor,0,1.52,0);helm.scale.set(1,1.08,.94);
+ part(hero,new THREE.CylinderGeometry(.2,.25,.12,8),armorDark,0,1.39,0);
+ part(hero,new THREE.BoxGeometry(.34,.12,.08),armorDark,0,1.51,.22);
+ part(hero,new THREE.BoxGeometry(.27,.025,.025),goldTrim,0,1.54,.268);
+ part(hero,new THREE.ConeGeometry(.12,.2,6),armorDark,0,1.78,-.015);
+ // cloak hangs behind the shoulders
+ const cloak=part(hero,new THREE.BoxGeometry(.58,.78,.12),cloth,0,.88,-.22);cloak.rotation.x=-.12;
+ part(hero,new THREE.BoxGeometry(.62,.12,.16),armorDark,0,1.27,-.015);
+ // articulated arms and legs for a clear walking cycle
+ const leftArm=new THREE.Group();leftArm.position.set(-.38,1.17,0);hero.add(leftArm);
+ part(leftArm,new THREE.SphereGeometry(.16,8,6),armor,-.02,-.08,0);
+ part(leftArm,new THREE.CylinderGeometry(.105,.13,.38,7),armorDark,-.02,-.31,0);
+ part(leftArm,new THREE.SphereGeometry(.12,7,6),armorLight,-.02,-.52,.02);
+ const rightArm=new THREE.Group();rightArm.position.set(.38,1.17,0);hero.add(rightArm);
+ part(rightArm,new THREE.SphereGeometry(.16,8,6),armor,.02,-.08,0);
+ part(rightArm,new THREE.CylinderGeometry(.105,.13,.38,7),armorDark,.02,-.31,0);
+ part(rightArm,new THREE.SphereGeometry(.12,7,6),armorLight,.02,-.52,.02);
+ const leftLeg=new THREE.Group();leftLeg.position.set(-.17,.48,0);hero.add(leftLeg);
+ part(leftLeg,new THREE.CylinderGeometry(.13,.15,.43,7),armorDark,0,-.19,0);
+ part(leftLeg,new THREE.BoxGeometry(.3,.16,.42),leather,0,-.43,.09);
+ const rightLeg=new THREE.Group();rightLeg.position.set(.17,.48,0);hero.add(rightLeg);
+ part(rightLeg,new THREE.CylinderGeometry(.13,.15,.43,7),armorDark,0,-.19,0);
+ part(rightLeg,new THREE.BoxGeometry(.3,.16,.42),leather,0,-.43,.09);
+ // sword carried at the right side, visible above the shoulder
+ const sword=new THREE.Group();sword.position.set(.53,.78,.08);sword.rotation.z=-.28;hero.add(sword);
+ part(sword,new THREE.BoxGeometry(.075,.78,.045),armorLight,0,.48,0);
+ part(sword,new THREE.ConeGeometry(.055,.18,4),armorLight,0,.96,0);
+ part(sword,new THREE.BoxGeometry(.38,.075,.09),goldTrim,0,.08,0);
+ part(sword,new THREE.CylinderGeometry(.045,.045,.24,6),leather,0,-.09,0);
+ part(sword,new THREE.SphereGeometry(.07,7,5),goldTrim,0,-.23,0);
+ scene.add(hero);hero.position.set(0,0,8);hero.rotation.y=Math.PI;
+
 const blockers=[{x:-4.05,z:0,w:.8,d:6.5},{x:4.05,z:0,w:.8,d:6.5},{x:0,z:-3.05,w:8.5,d:.8},{x:-2.65,z:3.05,w:2.9,d:.8},{x:2.65,z:3.05,w:2.9,d:.8}];
 let interior=false;const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,z:0};const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let active=false;stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);moveJoy(e)});stick.addEventListener('pointermove',e=>{if(active)moveJoy(e)});stick.addEventListener('pointerup',()=>{active=false;joy={x:0,z:0};nub.style.transform='translate(0,0)'});stick.addEventListener('pointercancel',()=>{active=false;joy={x:0,z:0};nub.style.transform='translate(0,0)'});
-function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*len/43;joy.z=Math.sin(a)*len/43;nub.style.transform='translate('+joy.x*43+'px,'+joy.z*43+'px)'}
+function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),raw=Math.hypot(dx,dy),len=Math.min(43,raw),a=Math.atan2(dy,dx),mag=raw<7?0:len/43;joy.x=Math.cos(a)*mag;joy.z=Math.sin(a)*mag;nub.style.transform='translate('+joy.x*43+'px,'+joy.z*43+'px)'}
 document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'WASD / стрелки или сенсорный джойстик. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32))return true;return forestColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)}
-const clock=new THREE.Clock();function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const speed=3.5*dt,nx=hero.position.x+dx*speed,nz=hero.position.z+dz*speed;if(!collides(nx,hero.position.z))hero.position.x=nx;if(!collides(hero.position.x,nz))hero.position.z=nz;if(Math.abs(dx)+Math.abs(dz)>.01)hero.rotation.y=Math.atan2(dx,dz);const target=new THREE.Vector3(hero.position.x,1.05,hero.position.z);const behind=new THREE.Vector3(-Math.sin(hero.rotation.y)*7.5,4.7,-Math.cos(hero.rotation.y)*7.5);camera.position.lerp(new THREE.Vector3(hero.position.x+behind.x,hero.position.y+behind.y,hero.position.z+behind.z),.075);camera.lookAt(target);renderer.render(scene,camera)}tick();
+
+ const clock=new THREE.Clock();let walkPhase=0;
+ function tick(){
+   requestAnimationFrame(tick);
+   const dt=Math.min(clock.getDelta(),.04);
+   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+   let iz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.z;
+   const inputLen=Math.hypot(ix,iz);if(inputLen>1){ix/=inputLen;iz/=inputLen;}
+   // Movement is relative to the camera, so up always means away from the camera.
+   const camForward=new THREE.Vector3();camera.getWorldDirection(camForward);camForward.y=0;camForward.normalize();
+   const camRight=new THREE.Vector3(-camForward.z,0,camForward.x);
+   const moveX=camRight.x*ix+camForward.x*iz;
+   const moveZ=camRight.z*ix+camForward.z*iz;
+   const moving=inputLen>.08;
+   const speed=4.0*dt;
+   const nx=hero.position.x+moveX*speed,nz=hero.position.z+moveZ*speed;
+   if(!collides(nx,hero.position.z))hero.position.x=nx;
+   if(!collides(hero.position.x,nz))hero.position.z=nz;
+   if(moving){
+     const desired=Math.atan2(moveX,moveZ);
+     let angle=desired-hero.rotation.y;
+     angle=Math.atan2(Math.sin(angle),Math.cos(angle));
+     hero.rotation.y+=angle*Math.min(1,dt*13);
+     walkPhase+=dt*10;
+   }
+   const stride=moving?Math.sin(walkPhase):0;
+   leftLeg.rotation.x=stride*.52;rightLeg.rotation.x=-stride*.52;
+   leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
+   cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
+   hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
+   const target=new THREE.Vector3(hero.position.x,1.08,hero.position.z);
+   const behind=new THREE.Vector3(-Math.sin(hero.rotation.y)*7.8,4.9,-Math.cos(hero.rotation.y)*7.8);
+   const desiredCamera=new THREE.Vector3(hero.position.x+behind.x,hero.position.y+behind.y,hero.position.z+behind.z);
+   camera.position.lerp(desiredCamera,1-Math.exp(-7*dt));
+   camera.lookAt(target);
+   renderer.render(scene,camera);
+ }
+ tick();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 } catch (error) { const hint=document.querySelector('#hint'); if(hint) hint.textContent='Ошибка запуска: '+(error?.message||error); const hud=document.querySelector('#hud'); if(hud) hud.style.background='#4b1717ee'; console.error(error); }</script>
