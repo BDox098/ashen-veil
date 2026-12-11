@@ -450,20 +450,26 @@ function cityPointInPolygon(x,y,poly){
  return inside;
 }
 function cityBuildingSolidAt(px,py,b){
- const footY=py+6,roof=cityRoofMesh(b);
- const roofHit=cityPointInPolygon(px,footY,roof);
- // Передняя стена — физическая плоскость с настоящим дверным разрывом.
- const wallX=px>=b.x+4&&px<=b.x+b.w-4;
- const wallY=footY>=b.y+8&&footY<=b.y+b.h+8;
- const doorway=Math.abs(px-b.doorX)<22&&footY>=b.y+b.h-16&&footY<=b.doorY+13;
- const wallHit=wallX&&wallY&&!doorway;
- // Боковая грань имеет собственную толщину и тоже является препятствием.
+ const footY=py+6;
+ // Крыша — только визуальная оболочка. Она не является полом или коллайдером:
+ // физически закрыт периметр корпуса, а не весь треугольник кровли.
+ const withinX=px>=b.x+3&&px<=b.x+b.w-3;
+ const withinY=footY>=b.y+4&&footY<=b.y+b.h+8;
+ // Задняя стена и две боковые стены образуют реальный контур корпуса.
+ const backWall=withinX&&footY>=b.y+3&&footY<=b.y+12;
+ const leftWall=px>=b.x+2&&px<=b.x+10&&footY>=b.y+10&&footY<=b.y+b.h-5;
+ const rightWall=px>=b.x+b.w-10&&px<=b.x+b.w+12&&footY>=b.y+10&&footY<=b.y+b.h+8;
+ // Передняя стена оставляет широкий физический проём точно напротив двери.
+ const frontBand=withinX&&footY>=b.y+b.h-5&&footY<=b.y+b.h+9;
+ const doorway=Math.abs(px-b.doorX)<23&&footY>=b.y+b.h-7&&footY<=b.doorY+13;
+ const frontWall=frontBand&&!doorway;
+ // Выступающая правая боковая плоскость имеет собственную толщину.
  const side=[
   {x:b.x+b.w-3,y:b.y+5},{x:b.x+b.w+12,y:b.y+15},
   {x:b.x+b.w+12,y:b.y+b.h+12},{x:b.x+b.w-3,y:b.y+b.h}
  ];
  const sideHit=cityPointInPolygon(px,footY,side);
- return roofHit||wallHit||sideHit;
+ return backWall||leftWall||rightWall||frontWall||sideHit;
 }
 // Деревья Вальдхейма: общие координаты для отрисовки и коллизий.
 // Размещены вне главных улиц и входов в здания.
