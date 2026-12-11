@@ -781,11 +781,31 @@ function drawCityBase(){
   // Особый детализированный фасад таверны «Слепой ворон».
   {
    const b=cityBuildings.find(v=>v.kind==='tavern'),x=b.x,y=b.y,w=b.w,h=b.h,cx=x+w/2;
-   R(x-5,y+5,w+10,h+5,'#120f16aa');
+   // Таверна собирается как объём: сначала правая боковая стена, затем
+   // отдельная фронтальная плоскость с каменным цоколем и несущими стойками.
+   g.save();g.globalAlpha=.62;g.beginPath();g.moveTo(x-7,y+12);g.lineTo(x+w+23,y+24);g.lineTo(x+w+28,y+h+24);g.lineTo(x-2,y+h+9);g.closePath();g.fillStyle='#08070d';g.fill();g.restore();
+   const sideWall=g.createLinearGradient(x+w-8,y+12,x+w+25,y+18);
+   sideWall.addColorStop(0,'#55434a');sideWall.addColorStop(.45,'#382a34');sideWall.addColorStop(1,'#17131d');
+   g.beginPath();g.moveTo(x+w-10,y+10);g.lineTo(x+w+17,y+23);g.lineTo(x+w+17,y+123);g.lineTo(x+w-10,y+127);g.closePath();
+   g.fillStyle=sideWall;g.fill();g.strokeStyle='#17121b';g.lineWidth=3;g.stroke();
+   // Каменная кладка боковой стены подчёркивает её плоскость и глубину.
+   for(let sy=y+31;sy<y+119;sy+=18){R(x+w-7,sy,19,1,'#c5a18a35');R(x+w+2,sy+8,12,1,'#0c0a1277')}
+   R(x+w-4,y+43,3,44,'#211923');R(x+w+2,y+47,2,35,'#9b795255');
+   // Передняя стена — самостоятельная плоскость, не единый цветной прямоугольник.
+   const wall=g.createLinearGradient(x,y,x+w,y+h);wall.addColorStop(0,'#a18a70');wall.addColorStop(.45,'#796653');wall.addColorStop(1,'#493d3c');
+   g.beginPath();g.moveTo(x+5,y+9);g.lineTo(x+w-10,y+9);g.lineTo(x+w-10,y+127);g.lineTo(x+5,y+127);g.closePath();
+   g.fillStyle=wall;g.fill();g.strokeStyle='#211820';g.lineWidth=3;g.stroke();
+   // Тяжёлый цоколь и выступающая верхняя балка дают стене реальную толщину.
+   R(x+2,y+119,w-12,9,'#342b30');R(x+4,y+120,w-16,2,'#b18a62');R(x+5,y+127,w-15,4,'#17131b');
+   R(x+7,y+13,w-20,5,'#c0a27e');R(x+8,y+18,5,99,'#38282b');R(x+w-17,y+18,5,99,'#38282b');
+   R(cx-2,y+18,4,99,'#3b292c');R(x+13,y+65,w-30,5,'#35262a');
+   // Несущие стойки с каменными базами и капителями.
+   for(const px of [x+12,x+w-23]){
+    R(px,y+20,8,96,'#49383a');R(px+2,y+22,2,91,'#b18b6755');
+    R(px-3,y+18,14,5,'#b18a62');R(px-2,y+113,13,6,'#2a2028');
+   }
    R(x-3,y+76,w+6,53,'#342b30');R(x,y+81,w,44,'#514047');
    for(let row=0;row<5;row++)for(let col=0;col<9;col++){const bx=x+3+col*21+(row%2)*7,by=y+82+row*9;R(bx,by,17,6,(row+col)%3?'#69534d':'#796057');R(bx+2,by+1,12,1,'#a1846d55')}
-   const wall=g.createLinearGradient(x,y,x+w,y+h);wall.addColorStop(0,'#a18a70');wall.addColorStop(.45,'#796653');wall.addColorStop(1,'#493d3c');
-   R(x+5,y+9,w-10,h-18,wall);R(x+10,y+13,w-20,4,'#c0a27e');R(x+10,y+17,4,h-35,'#38282b');R(x+w-14,y+17,4,h-35,'#38282b');R(cx-2,y+17,4,h-36,'#3b292c');R(x+12,y+65,w-24,5,'#35262a');
    g.strokeStyle='#38262a';g.lineWidth=5;g.beginPath();g.moveTo(x+14,y+22);g.lineTo(x+54,y+63);g.moveTo(x+w-14,y+22);g.lineTo(x+w-54,y+63);g.stroke();
    g.strokeStyle='#b18b67';g.lineWidth=1;g.beginPath();g.moveTo(x+14,y+20);g.lineTo(x+54,y+61);g.moveTo(x+w-14,y+20);g.lineTo(x+w-54,y+61);g.stroke();
    for(const wx of [x+29,x+w-47]){
