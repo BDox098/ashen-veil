@@ -27,6 +27,8 @@ var interact_button: Button
 var interactables: Array[Dictionary] = []
 var nearby_interactable: Dictionary = {}
 var quest_stage := 0
+var quest_marker: Node2D
+var quest_marker_base := Vector2.ZERO
 var touch_pad_script = preload("res://scripts/touch_pad.gd")
 var fog_layers: Array[Sprite2D] = []
 var brazier_lights: Array[PointLight2D] = []
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_build_landmarks()
 	_build_npc()
 	_register_location_interactions()
+	_build_quest_marker()
 	_build_rubble()
 
 # Logical map coordinates are projected onto an isometric 2:1 plane.
@@ -516,6 +519,46 @@ func _add_stone_trail(start: Vector2, finish: Vector2, count: int, width: float,
 	add_child(underlay)
 	underlay.move_to_front()
 	underlay.z_index = -98
+
+func _build_quest_marker() -> void:
+	quest_marker = Node2D.new()
+	quest_marker.z_index = 5
+	add_child(quest_marker)
+	var stem := Line2D.new()
+	stem.points = PackedVector2Array([Vector2(0, 5), Vector2(0, 15)])
+	stem.width = 1.5
+	stem.default_color = Color("#8d7955")
+	quest_marker.add_child(stem)
+	var diamond := Polygon2D.new()
+	diamond.polygon = PackedVector2Array([
+		Vector2(0, -8), Vector2(6, 0), Vector2(0, 8), Vector2(-6, 0)
+	])
+	diamond.color = Color("#d1b77e")
+	quest_marker.add_child(diamond)
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(0, -3), Vector2(2, 0), Vector2(0, 3), Vector2(-2, 0)
+	])
+	core.color = Color("#fff0c8")
+	quest_marker.add_child(core)
+
+func _update_quest_marker() -> void:
+	if quest_marker == null:
+		return
+	if quest_stage >= 4:
+		quest_marker.visible = false
+		return
+	quest_marker.visible = true
+	var target := Vector2.ZERO
+	match quest_stage:
+		0, 3:
+			target = _iso(-20, -60) + Vector2(0, -82)
+		1:
+			target = _iso(-90, -180) + Vector2(0, -58)
+		2:
+			target = _iso(-760, -560) + Vector2(0, -138)
+	quest_marker_base = target
+	quest_marker.position = quest_marker_base + Vector2(0, sin(atmosphere_clock * 2.2) * 3.0)
 
 func _build_landmarks() -> void:
 	# A carved memorial gives the square a clear focal point.
@@ -1043,6 +1086,7 @@ func _build_ui() -> void:
 func _process(delta: float) -> void:
 	atmosphere_clock += delta
 	_update_interaction_target()
+	_update_quest_marker()
 	if Input.is_action_just_pressed("interact"):
 		_interact()
 	# Slow, subtle fog drift gives the world motion without making the camera or scene shake.
