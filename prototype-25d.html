@@ -50,12 +50,16 @@ function building(){const x=-5.3,y=-3.6,w=5.8,d=4.7,h=2.7;const A=worldToScreen(
  // timber bands
  for(let k=1;k<4;k++){let z=h*TH*k/4;line([lift(D,z),lift(C,z)],'#92795d',2);line([lift(B,z),lift(C,z)],'#6e5948',2)}
  // roof gables, dark roof planes
- const ridge=worldToScreen(x+w/2,y-.25);
- const ridge2=worldToScreen(x+w/2,y+d+.25);
+ // The roof ridge sits above the wall tops, not on the ground plane.
+ const roofPeak=34;
+ const ridge=worldToScreen(x+w/2,y-.25);ridge.y-=h*TH+roofPeak;
+ const ridge2=worldToScreen(x+w/2,y+d+.25);ridge2.y-=h*TH+roofPeak;
  const topA=lift(A,h*TH),topB=lift(B,h*TH),topC=lift(C,h*TH),topD=lift(D,h*TH);
  poly([topA,topB,ridge], '#34343a','#1d2022',2);
  poly([topD,topC,ridge2], '#292d31','#171a1d',2);
  // roof front-facing slopes
+ // Two complete roof slopes meet cleanly along the raised ridge.
+ poly([ridge,topA,topD,ridge2], '#303237','#1d2022',1.5);
  poly([ridge,topB,topC,ridge2], '#39383c','#1d2022',1.5);
  line([ridge,ridge2],'#77665a',3);
  // gable decorative timber
@@ -89,9 +93,10 @@ function playerDraw(t){
  const lean=clamp(vy*.035,-.10,.10);
  ellipse(p.x,p.y+3,14,5,'#171a18aa');
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(facing,1);ctx.rotate(lean);
- line([{x:-4,y:-5},{x:-5-step*.55,y:-14},{x:-4-step,y:-22}], '#211f20',4.5);
- line([{x:4,y:-5},{x:5+step*.55,y:-14},{x:4+step,y:-22}], '#211f20',4.5);
- line([{x:-4,y:-6},{x:-7-step,y:-7}], '#6f5948',3);line([{x:4,y:-6},{x:7+step,y:-7}], '#6f5948',3);
+ // Legs extend down from beneath the cloak to the ground plane.
+ line([{x:-4,y:-10},{x:-5-step*.55,y:-3},{x:-4-step,y:1}], '#211f20',4.5);
+ line([{x:4,y:-10},{x:5+step*.55,y:-3},{x:4+step,y:1}], '#211f20',4.5);
+ line([{x:-4,y:-7},{x:-7-step,y:0}], '#6f5948',3);line([{x:4,y:-7},{x:7+step,y:0}], '#6f5948',3);
  poly([{x:-10,y:-43},{x:10,y:-43},{x:13,y:-25},{x:15,y:-8},{x:7,y:-5},{x:1,y:-9},{x:-5,y:-5},{x:-14,y:-9},{x:-12,y:-27}], '#583a38','#2b2524',1.2);
  poly([{x:-8,y:-39},{x:-1,y:-37},{x:-3,y:-11},{x:-10,y:-9},{x:-12,y:-13}], '#765047');
  line([{x:7,y:-37},{x:11,y:-17},{x:8,y:-10}], '#98695a',1.5);
