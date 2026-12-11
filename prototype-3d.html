@@ -44,6 +44,33 @@ for(let z=-2.6;z<2.8;z+=.55){box(0,4.42,z,8.9,.05,.08,tile)}
 // door, arch suggestion, threshold
 box(0,1.3,3.23,1.6,2.6, .18,wood);box(0,2.65,3.24,1.9,.3,.2,gold);box(-.85,1.3,3.24,.22,2.7,.2,gold);box(.85,1.3,3.24,.22,2.7,.2,gold);box(0,.25,3.45,2,.25,.8,gold);
 for(const x of [-2.7,2.7]){box(x,2.4,3.25,.9,1.3,.18,darkStone);box(x,2.4,3.37,.56,.9,.08,glass)}
+
+ // architectural pass: stone courses, timber framing, deep window surrounds
+ const course=mat('#76685a'),beam=mat('#30251f'),edge=mat('#8b7762'),iron=mat('#242126');
+ for(let y=.62;y<3.8;y+=.62){box(0,y,3.245,8.05,.045,.045,course);box(-4.245,y,0,.045,.045,5.9,course);box(4.245,y,0,.045,.045,5.9,course);}
+ // timber lintel and corner posts emphasize the building's real wall thickness
+ box(0,3.88,3.28,8.25,.22,.28,beam);
+ for(const x of [-3.75,-1.7,1.7,3.75]){box(x,2.05,3.28,.18,3.45,.25,beam);box(x,3.78,3.28,.28,.16,.34,edge);}
+ // recessed front windows with sill, lintel and dark iron divisions
+ for(const x of [-2.7,2.7]){
+   box(x,2.4,3.12,.72,1.12,.22,iron);
+   box(x,2.4,3.04,.5,.82,.08,glass);
+   box(x,1.82,3.25,.9,.14,.3,edge);box(x,3.02,3.25,.9,.14,.3,edge);
+   box(x,2.4,3.27,.08,.92,.08,beam);box(x,2.4,3.27,.62,.08,.08,beam);
+ }
+ // timber porch canopy with visible support posts and layered roof
+ box(0,3.35,4.05,3.3,.18,1.65,beam);
+ box(0,3.48,4.05,3.55,.12,1.82,roof);
+ for(const x of [-1.45,1.45]){box(x,1.72,4.65,.18,3.25,.18,beam);box(x,3.3,4.65,.32,.18,.3,edge);}
+ box(0,3.05,4.9,2.9,.12,.12,edge);
+ // chimney and roof edge fascia
+ box(-3.1,4.6,-1.7,.75,1.5,.75,stone);box(-3.1,5.38,-1.7,.95,.16,.95,darkStone);
+ box(0,4.03,3.1,9.45,.22,.3,beam);
+ // interior warm lantern, tabletop props and visible floor boards
+ const warm=new THREE.PointLight('#d99a58',1.8,9);warm.position.set(0,2.8,0);scene.add(warm);
+ for(let z=-2.35;z<2.5;z+=.42)box(0,.46,z,7.35,.025,.035,edge);
+ box(-2,1.45,-1,.12,.12,1.35,gold);box(2,1.45,-1,1.25,.12,.12,gold);
+
 // exterior paths, low stone boundary and lanterns
 box(0,.03,7,3.4,.08,8,mat('#62564a'));for(let x of [-7,7]){box(x,.55,-1,.4,1.1,.4,darkStone);box(x,1.3,-1,.32,.4,.32,gold)}
 // interior floor visible through doorway; furnishings
