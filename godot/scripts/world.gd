@@ -11,6 +11,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#101416"))
 	y_sort_enabled = true
 	_build_ground()
+	_build_atmosphere()
 	_build_forest()
 	_build_graveyard()
 	_build_village()
@@ -92,6 +93,38 @@ func _add_scrub(at: Vector2, scale_factor: float, rng: RandomNumberGenerator) ->
 		blade.color = Color("#45483c") if n % 2 == 0 else Color("#353d35")
 		scrub.add_child(blade)
 
+func _build_atmosphere() -> void:
+	# Cool, restrained ambient light keeps the scene in the old-school gothic palette.
+	var ambient := CanvasModulate.new()
+	ambient.color = Color("#aeb2ba")
+	add_child(ambient)
+	var fog_texture := _make_fog_texture()
+	var fog_banks := [
+		[_iso(-520, -80), 5.2, 0.11],
+		[_iso(360, -360), 4.4, 0.09],
+		[_iso(760, 420), 5.8, 0.10],
+		[_iso(-1080, 360), 4.8, 0.08]
+	]
+	for bank in fog_banks:
+		var fog := Sprite2D.new()
+		fog.texture = fog_texture
+		fog.position = bank[0]
+		fog.scale = Vector2.ONE * bank[1]
+		fog.modulate = Color("#aab2b8", bank[2])
+		fog.z_index = -70
+		fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(fog)
+
+func _make_fog_texture() -> Texture2D:
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y in range(128):
+		for x in range(128):
+			var p := Vector2((x - 63.5) / 63.5, (y - 63.5) / 63.5)
+			var d := p.length()
+			var alpha := pow(maxf(0.0, 1.0 - d), 1.7) * 0.42
+			image.set_pixel(x, y, Color(0.72, 0.76, 0.80, alpha))
+	return ImageTexture.create_from_image(image)
+
 func _build_forest() -> void:
 	_add_dead_tree(_iso(-560, -280), 1.55)
 	_add_dead_tree(_iso(580, -430), 1.75)
@@ -142,6 +175,7 @@ func _build_village() -> void:
 	_add_well(_iso(-90, -180))
 	_add_broken_fence(_iso(440, 230))
 	_add_brazier(_iso(-300, 330))
+	_add_brazier(_iso(320, -10))
 
 func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	var house := Node2D.new()
