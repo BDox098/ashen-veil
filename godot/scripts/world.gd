@@ -12,6 +12,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_build_ground()
 	_build_forest()
+	_build_graveyard()
 	_build_village()
 	_build_player()
 	_build_ui()
@@ -56,7 +57,7 @@ func _build_ground() -> void:
 		var p := _iso(gx, gy)
 		var stone := Node2D.new()
 		stone.position = p
-		stone.z_index = int(p.y) - 2
+		stone.z_index = 0
 		add_child(stone)
 		_add_diamond(stone, Vector2(1, 4), Vector2(24, 9), Color("#151b19"))
 		_add_diamond(stone, Vector2.ZERO, Vector2(22, 8), Color("#454740") if i % 4 else Color("#383d39"))
@@ -79,7 +80,7 @@ func _add_scrub(at: Vector2, scale_factor: float, rng: RandomNumberGenerator) ->
 	var scrub := Node2D.new()
 	scrub.position = at
 	scrub.scale = Vector2.ONE * scale_factor
-	scrub.z_index = int(at.y)
+	scrub.z_index = 0
 	add_child(scrub)
 	_add_diamond(scrub, Vector2(0, 2), Vector2(12, 4), Color(0.005, 0.008, 0.007, 0.5))
 	for n in range(3):
@@ -102,7 +103,7 @@ func _build_forest() -> void:
 func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	var tree := Node2D.new()
 	tree.position = at
-	tree.z_index = int(at.y)
+	tree.z_index = 0
 	add_child(tree)
 	var sprite := Sprite2D.new()
 	sprite.texture = preload("res://art/dead_tree.svg")
@@ -110,6 +111,29 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	sprite.scale = Vector2.ONE * (0.62 * scale_factor)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tree.add_child(sprite)
+
+func _build_graveyard() -> void:
+	# A small, uneven burial ground beside the ruined chapel.
+	_add_gravestone(_iso(-1010, -430), 0.72, -8.0)
+	_add_gravestone(_iso(-900, -350), 0.88, 7.0)
+	_add_gravestone(_iso(-1080, -260), 0.78, -4.0)
+	_add_gravestone(_iso(-790, -300), 0.66, 11.0)
+	_add_gravestone(_iso(-960, -160), 0.82, -6.0)
+	_add_gravestone(_iso(-1130, -80), 0.70, 5.0)
+
+func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
+	var grave := Node2D.new()
+	grave.position = at
+	grave.z_index = 0
+	grave.rotation_degrees = lean
+	grave.scale = Vector2.ONE * scale_factor
+	add_child(grave)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/old_gravestone.svg")
+	sprite.position = Vector2(0, -43)
+	sprite.scale = Vector2(0.52, 0.52)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	grave.add_child(sprite)
 
 func _build_village() -> void:
 	_add_ruined_house(_iso(280, -110), 1.0)
@@ -123,7 +147,7 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	var house := Node2D.new()
 	house.position = at
 	house.scale = Vector2.ONE * scale_factor
-	house.z_index = int(at.y)
+	house.z_index = 0
 	add_child(house)
 	# A single illustrated sprite replaces the old blocky polygon placeholder.
 	var shadow := Polygon2D.new()
@@ -145,7 +169,7 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	var chapel := Node2D.new()
 	chapel.position = at
 	chapel.scale = Vector2.ONE * scale_factor
-	chapel.z_index = int(at.y)
+	chapel.z_index = 0
 	add_child(chapel)
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
@@ -164,7 +188,7 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 func _add_well(at: Vector2) -> void:
 	var well := Node2D.new()
 	well.position = at
-	well.z_index = int(at.y)
+	well.z_index = 0
 	add_child(well)
 	_add_diamond(well, Vector2(0, 8), Vector2(42, 14), Color(0.003, 0.006, 0.006, 0.65))
 	var body := Polygon2D.new()
@@ -184,7 +208,7 @@ func _add_well(at: Vector2) -> void:
 func _add_broken_fence(at: Vector2) -> void:
 	var fence := Node2D.new()
 	fence.position = at
-	fence.z_index = int(at.y)
+	fence.z_index = 0
 	add_child(fence)
 	for i in range(5):
 		var post := Polygon2D.new()
@@ -204,7 +228,7 @@ func _add_broken_fence(at: Vector2) -> void:
 func _add_brazier(at: Vector2) -> void:
 	var brazier := Node2D.new()
 	brazier.position = at
-	brazier.z_index = int(at.y)
+	brazier.z_index = 0
 	add_child(brazier)
 	_add_diamond(brazier, Vector2(0, 4), Vector2(22, 8), Color(0.003, 0.005, 0.005, 0.6))
 	var bowl := Polygon2D.new()
@@ -242,7 +266,8 @@ func _make_light_texture() -> Texture2D:
 func _build_player() -> void:
 	player = PLAYER_SCRIPT.new()
 	player.position = PLAYER_START
-	player.z_index = 100
+	player.z_index = 0
+	player.y_sort_enabled = true
 	add_child(player)
 	var collision := CollisionShape2D.new()
 	var shape := CapsuleShape2D.new()
