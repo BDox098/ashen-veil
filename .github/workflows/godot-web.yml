@@ -7,6 +7,7 @@ on:
     paths:
       - "godot/**"
       - ".github/workflows/godot-web.yml"
+      - "index.html"
   workflow_dispatch:
 
 permissions:
@@ -35,13 +36,28 @@ jobs:
           use_preset_export_path: true
           cache: true
 
-      - name: Add Pages marker
-        run: touch godot/build/Web/.nojekyll
+      - name: Assemble separate legacy and Godot routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/godot
+          cp index.html public/index.html
+          EXPORT_HTML="$(find godot/build -maxdepth 4 -type f -name index.html -print -quit)"
+          if [ -z "$EXPORT_HTML" ]; then
+            echo "Godot export index.html was not found"
+            find godot/build -maxdepth 4 -type f -print
+            exit 1
+          fi
+          EXPORT_DIR="$(dirname "$EXPORT_HTML")"
+          cp -R "$EXPORT_DIR"/. public/godot/
+          touch public/.nojekyll public/godot/.nojekyll
+          echo "Godot export staged from: $EXPORT_DIR"
+          find public -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: godot/build/Web
+          path: public
 
   deploy:
     environment:
