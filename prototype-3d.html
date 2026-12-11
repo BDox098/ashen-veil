@@ -16,7 +16,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">Левый джойстик — движение, правая часть экрана — обзор. WASD / стрелки на ПК.</span></div>
+<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">Левый джойстик — движение. Камера автоматически держится за спиной рыцаря. WASD / стрелки на ПК.</span></div>
 <div id="stick"><div id="nub"></div></div><button id="enter">Войти</button>
 <script type="module">
 let THREE;
@@ -244,13 +244,9 @@ stick.addEventListener('pointermove',e=>{if(active)moveJoy(e)});
 function releaseJoy(){active=false;joy={x:0,z:0};nub.style.transform='translate(0,0)'}
 stick.addEventListener('pointerup',releaseJoy);stick.addEventListener('pointercancel',releaseJoy);
 function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),raw=Math.hypot(dx,dy),len=Math.min(38,raw),a=Math.atan2(dy,dx),mag=raw<5?0:len/38;joy.x=Math.cos(a)*mag;joy.z=Math.sin(a)*mag;nub.style.transform='translate('+joy.x*38+'px,'+joy.z*38+'px)'}
-// Camera yaw is independent from the knight's facing. Drag on the right side to look around.
-let cameraYaw=0,lookPointer=null,lastLookX=0;
-canvas.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42&&e.clientY<innerHeight-155){lookPointer=e.pointerId;lastLookX=e.clientX;canvas.setPointerCapture(e.pointerId)}});
-canvas.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){cameraYaw-=(e.clientX-lastLookX)*.006;lastLookX=e.clientX}});
-function stopLook(e){if(lookPointer===e.pointerId)lookPointer=null}
-canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);
-document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение, правая часть экрана — обзор. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
+// Third-person camera yaw follows the knight automatically; no manual look control.
+let cameraYaw=0;
+document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Камера автоматически следует за рыцарем. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32))return true;return forestColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)}
 
  const clock=new THREE.Clock();let walkPhase=0;
@@ -282,6 +278,11 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
    cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
    hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
+   // Keep the camera naturally behind the knight with smooth turning.
+   const targetYaw=hero.rotation.y-Math.PI;
+   let yawDelta=targetYaw-cameraYaw;
+   yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
+   cameraYaw+=yawDelta*(1-Math.exp(-5.5*dt));
    const target=new THREE.Vector3(hero.position.x,1.08,hero.position.z);
    const distance=8.2, cameraHeight=5.0;
    const desiredCamera=new THREE.Vector3(hero.position.x+Math.sin(cameraYaw)*distance,hero.position.y+cameraHeight,hero.position.z+Math.cos(cameraYaw)*distance);
