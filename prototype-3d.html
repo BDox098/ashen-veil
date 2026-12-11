@@ -282,11 +282,13 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    const targetYaw=hero.rotation.y-Math.PI;
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
-   cameraYaw+=yawDelta*(1-Math.exp(-5.5*dt));
+   // Heavy, damped follow: the camera eases behind the knight instead of snapping.
+   cameraYaw+=yawDelta*(1-Math.exp(-2.0*dt));
    const target=new THREE.Vector3(hero.position.x,1.08,hero.position.z);
    const distance=8.2, cameraHeight=5.0;
    const desiredCamera=new THREE.Vector3(hero.position.x+Math.sin(cameraYaw)*distance,hero.position.y+cameraHeight,hero.position.z+Math.cos(cameraYaw)*distance);
-   camera.position.lerp(desiredCamera,1-Math.exp(-6*dt));
+   // Softer positional follow reinforces the feeling of a camera mounted behind the character.
+   camera.position.lerp(desiredCamera,1-Math.exp(-3.2*dt));
    camera.lookAt(target);
    renderer.render(scene,camera);
  }
