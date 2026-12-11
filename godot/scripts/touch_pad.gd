@@ -1,13 +1,14 @@
 extends Control
 signal move_changed(value: Vector2)
 
-const RADIUS := 62.0
-const DEADZONE := 0.12
+const RADIUS := 54.0
+const DEADZONE := 0.13
 var active := false
 var knob := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	custom_minimum_size = Vector2(140.0, 140.0)
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -36,8 +37,8 @@ func _update_knob(point: Vector2) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	draw_circle(center, RADIUS + 8.0, Color(0.02, 0.025, 0.025, 0.48))
-	draw_arc(center, RADIUS, 0.0, TAU, 64, Color("#77766d"), 2.0, true)
-	draw_circle(center, 30.0, Color(0.15, 0.16, 0.15, 0.8))
-	draw_circle(center + knob, 25.0, Color("#aaa493"))
-	draw_arc(center + knob, 25.0, 0.0, TAU, 48, Color("#d0c8b7"), 1.5, true)
+	draw_circle(center, RADIUS + 12.0, Color(0.015, 0.02, 0.02, 0.58))
+	draw_arc(center, RADIUS + 5.0, 0.0, TAU, 64, Color("#77766d"), 2.0, true)
+	draw_circle(center, 29.0, Color(0.12, 0.135, 0.13, 0.9))
+	draw_circle(center + knob, 23.0, Color("#aaa493"))
+	draw_arc(center + knob, 23.0, 0.0, TAU, 48, Color("#d0c8b7"), 1.5, true)
