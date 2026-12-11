@@ -124,12 +124,14 @@ func _build_atmosphere() -> void:
 		fog_layers.append(fog)
 
 func _make_fog_texture() -> Texture2D:
-	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	for y in range(128):
-		for x in range(128):
-			var p := Vector2((x - 63.5) / 63.5, (y - 63.5) / 63.5)
+	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in range(32):
+		for x in range(32):
+			var p := Vector2((x - 15.5) / 15.5, (y - 15.5) / 15.5)
 			var d := p.length()
-			var alpha := pow(maxf(0.0, 1.0 - d), 1.7) * 0.42
+			# Stepped alpha keeps fog consistent with the low-resolution pixel grid.
+			var raw_alpha := pow(maxf(0.0, 1.0 - d), 1.7) * 0.42
+			var alpha := round(raw_alpha * 5.0) / 5.0
 			image.set_pixel(x, y, Color(0.72, 0.76, 0.80, alpha))
 	return ImageTexture.create_from_image(image)
 
@@ -173,7 +175,7 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	sprite.texture = preload("res://art/old_gravestone.svg")
 	sprite.position = Vector2(0, -43)
 	sprite.scale = Vector2(0.52, 0.52)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grave.add_child(sprite)
 
 func _build_rubble() -> void:
@@ -239,7 +241,7 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	sprite.texture = preload("res://art/ruined_house.svg")
 	sprite.position = Vector2(0, -145)
 	sprite.scale = Vector2(0.72, 0.72)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	house.add_child(sprite)
 
 
@@ -260,7 +262,7 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	sprite.texture = preload("res://art/ruined_chapel.svg")
 	sprite.position = Vector2(0, -205)
 	sprite.scale = Vector2(0.72, 0.72)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	chapel.add_child(sprite)
 
 func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mirrored: bool = false) -> void:
@@ -282,7 +284,7 @@ func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mi
 	sprite.position = Vector2(0, -42)
 	sprite.scale = Vector2(-scale_factor if mirrored else scale_factor, scale_factor)
 	sprite.modulate = Color("#c0c2b9")
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ruin.add_child(sprite)
 
 
@@ -357,11 +359,13 @@ func _add_brazier(at: Vector2) -> void:
 	brazier_lights.append(light)
 
 func _make_light_texture() -> Texture2D:
-	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	for y in range(128):
-		for x in range(128):
-			var d := Vector2(x - 63.5, y - 63.5).length() / 63.5
-			var a := pow(maxf(0.0, 1.0 - d), 2.4) * 0.75
+	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in range(64):
+		for x in range(64):
+			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
+			var raw_alpha := pow(maxf(0.0, 1.0 - d), 2.4) * 0.75
+			# Four broad light steps avoid a soft, modern bloom look.
+			var a := round(raw_alpha * 4.0) / 4.0
 			image.set_pixel(x, y, Color(1.0, 0.72, 0.42, a))
 	return ImageTexture.create_from_image(image)
 
