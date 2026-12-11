@@ -521,7 +521,7 @@ function cityUpdate(dt){
  }
  if(p.dash>0&&p.safe<.2)p.safe=.2;
  if(held!==null||keys.Space||keys.KeyJ)attack();
- if(keys.KeyE&&!cityUpdate.useLatch){cityUpdate.useLatch=true;use()}if(!keys.KeyE)cityUpdate.useLatch=false;
+
 }
 function drawCity(){
  g.setTransform(2,0,0,2,0,0);R(0,0,480,270,'#0d0b10');
