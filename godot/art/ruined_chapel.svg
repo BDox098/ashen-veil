@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="520" viewBox="0 0 448 520">
+<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#777365"/><stop offset=".45" stop-color="#494b43"/><stop offset="1" stop-color="#202825"/></linearGradient>
+ <linearGradient id="roof" x2="0.5" y2="1"><stop stop-color="#625b4e"/><stop offset="1" stop-color="#242a26"/></linearGradient>
+ <pattern id="stone" width="62" height="38" patternUnits="userSpaceOnUse"><path d="M0 1H62M25 1V19M0 19H62M44 19V38" fill="none" stroke="#151c1a" stroke-width="3" opacity=".45"/></pattern>
+</defs>
+<ellipse cx="225" cy="477" rx="190" ry="27" fill="#050807" opacity=".72"/>
+<!-- tower -->
+<path d="M77 186L145 135L212 174L210 414L78 434Z" fill="url(#wall)" stroke="#171e1c" stroke-width="8"/>
+<path d="M77 186L145 135L145 414L78 434Z" fill="#5b5a50"/>
+<path d="M77 186L145 135L212 174L210 414L78 434Z" fill="url(#stone)" opacity=".8"/>
+<path d="M66 189L143 111L225 166L207 191L145 153L88 211Z" fill="url(#roof)" stroke="#171e1c" stroke-width="8"/>
+<!-- broken spire -->
+<path d="M143 112L142 43L155 17L164 85L181 113L162 127Z" fill="#383b35" stroke="#171e1c" stroke-width="7"/>
+<path d="M143 43L155 17L159 65L151 84Z" fill="#777064"/>
+<path d="M151 17L169 2L164 47L155 61Z" fill="#252c28"/>
+<!-- nave -->
+<path d="M184 211L293 150L402 207L402 415L207 436Z" fill="url(#wall)" stroke="#171e1c" stroke-width="8"/>
+<path d="M184 211L293 150L293 414L207 436Z" fill="#55564d"/>
+<path d="M293 150L402 207L402 415L293 414Z" fill="#333a35"/>
+<path d="M184 211L293 150L402 207L402 415L207 436Z" fill="url(#stone)" opacity=".72"/>
+<!-- collapsed roof -->
+<path d="M166 211L288 124L425 199L402 231L293 174L206 246Z" fill="url(#roof)" stroke="#171e1c" stroke-width="8"/>
+<path d="M288 124L425 199L402 231L293 174Z" fill="#514b40"/>
+<path d="M260 145L284 126L309 140L328 158L304 172L282 160L266 178Z" fill="#090f0e"/>
+<path d="M259 144L245 117M311 145L334 113M327 159L355 181" stroke="#877963" stroke-width="9"/>
+<!-- rose window -->
+<circle cx="293" cy="228" r="29" fill="#0b1211" stroke="#8b806d" stroke-width="7"/>
+<path d="M293 200V256M265 228H321M273 208L313 248M313 208L273 248" stroke="#3b423c" stroke-width="5"/>
+<!-- arched entrance -->
+<path d="M248 414V335Q248 286 295 281Q342 286 342 335V414Z" fill="#0a100f" stroke="#837966" stroke-width="9"/>
+<path d="M263 414V338Q263 300 295 296Q327 300 327 338V414Z" fill="#080d0c"/>
+<path d="M295 297V414" stroke="#2d342f" stroke-width="5"/>
+<!-- narrow tower slit -->
+<path d="M124 237L140 226L151 237V282L124 292Z" fill="#0a100f" stroke="#89806e" stroke-width="5"/>
+<!-- buttresses -->
+<path d="M194 264L215 253L225 405L204 421Z" fill="#252d29" stroke="#171e1c" stroke-width="5"/>
+<path d="M377 237L397 247L405 401L382 414Z" fill="#252d29" stroke="#171e1c" stroke-width="5"/>
+<!-- cracks, weathering -->
+<path d="M93 302L111 321L101 348L119 366M226 210L241 230L231 252M359 278L345 299L360 317L348 339" fill="none" stroke="#171e1c" stroke-width="6"/>
+<path d="M86 374Q103 354 121 370L118 415L83 421ZM361 364Q382 347 394 369L395 406L366 412Z" fill="#344035" opacity=".75"/>
+<!-- rubble -->
+<g fill="#686458" stroke="#242b27" stroke-width="5">
+ <path d="M50 438L77 416L101 436L91 463L57 465Z"/>
+ <path d="M119 447L145 428L171 445L163 472L128 476Z"/>
+ <path d="M185 451L211 432L235 449L226 477L193 481Z"/>
+ <path d="M330 445L355 425L380 442L373 468L338 474Z"/>
+ <path d="M386 431L409 414L431 432L421 455L394 459Z"/>
+</g>
+<path d="M62 481L410 481" stroke="#111715" stroke-width="8"/>
+</svg>
