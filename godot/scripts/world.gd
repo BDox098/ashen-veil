@@ -162,12 +162,67 @@ func _make_fog_texture() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 func _build_forest() -> void:
+	# Dense, layered evergreen forest: keep the central route open for navigation.
+	var pines := [
+		[-1180, -720, 0.78], [-920, -680, 0.66], [-650, -760, 0.82],
+		[-330, -720, 0.62], [40, -760, 0.72], [410, -760, 0.84],
+		[780, -720, 0.68], [1120, -650, 0.82], [1320, -340, 0.74],
+		[1280, 40, 0.66], [1200, 430, 0.86], [920, 680, 0.72],
+		[580, 760, 0.82], [180, 700, 0.68], [-250, 760, 0.82],
+		[-650, 720, 0.72], [-1050, 650, 0.84], [-1320, 320, 0.68],
+		[-1350, -100, 0.82], [-1120, -330, 0.62], [980, -260, 0.72],
+		[760, 520, 0.62], [-820, 300, 0.66], [420, -430, 0.58]
+	]
+	for item in pines:
+		_add_pine_tree(_iso(float(item[0]), float(item[1])), float(item[2]))
+
+	# Dead trees punctuate the living pines and preserve the ruined-world mood.
 	_add_dead_tree(_iso(-560, -280), 1.55)
 	_add_dead_tree(_iso(580, -430), 1.75)
 	_add_dead_tree(_iso(760, 300), 1.45)
 	_add_dead_tree(_iso(-820, 420), 1.4)
 	_add_dead_tree(_iso(1030, -40), 1.25)
 	_add_dead_tree(_iso(-1050, -520), 1.2)
+
+	var shrubs := [
+		[-1080, -560], [-780, -650], [-440, -620], [-80, -650],
+		[280, -610], [660, -620], [1020, -520], [1160, -120],
+		[1080, 280], [820, 610], [420, 650], [40, 610],
+		[-360, 640], [-760, 560], [-1120, 430], [-1240, 20],
+		[-980, -220], [900, 120], [560, -300], [-520, 220]
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 72631
+	for item in shrubs:
+		_add_forest_bush(_iso(float(item[0]), float(item[1])), rng.randf_range(0.42, 0.66))
+
+func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
+	var tree := Node2D.new()
+	tree.position = at
+	tree.z_index = 0
+	add_child(tree)
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-78, 4), Vector2(-4, -18), Vector2(82, 5),
+		Vector2(8, 29), Vector2(-65, 20)
+	])
+	shadow.color = Color(0.002, 0.005, 0.004, 0.68)
+	tree.add_child(shadow)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/pine_tree.svg")
+	sprite.position = Vector2(0, -145 * scale_factor)
+	sprite.scale = Vector2.ONE * scale_factor
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tree.add_child(sprite)
+
+func _add_forest_bush(at: Vector2, scale_factor: float) -> void:
+	var bush := Sprite2D.new()
+	bush.texture = preload("res://art/forest_bush.svg")
+	bush.position = at + Vector2(0, -10 * scale_factor)
+	bush.scale = Vector2.ONE * scale_factor
+	bush.z_index = 0
+	bush.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(bush)
 
 func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	var tree := Node2D.new()
