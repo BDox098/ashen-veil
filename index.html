@@ -537,7 +537,10 @@ function cityUpdate(dt){
  if(state=='city'){
   p.x=Math.max(28,Math.min(CITY_W-28,p.x));p.y=Math.max(35,Math.min(CITY_H-28,p.y));
   for(const b of cityBuildings){
-   const inX=p.x>b.x-12&&p.x<b.x+b.w+12,inY=p.y>b.y-12&&p.y<b.y+b.h+10;
+   // Полный габарит здания включает выступающий скат крыши.
+   // Персонаж не может ходить по нарисованной кровле или сквозь стены.
+   const inX=p.x>b.x-25&&p.x<b.x+b.w+25;
+   const inY=p.y>b.y-48&&p.y<b.y+b.h+10;
    const doorGap=Math.abs(p.x-b.doorX)<23&&p.y>b.y+b.h-18;
    if(inX&&inY&&!doorGap){p.x=ox;p.y=oy;break}
   }
@@ -589,7 +592,15 @@ function drawCityBase(){
   // Центральные проезды оставлены свободными: фонари размещаются только у тротуаров.
   // Дома и входы
   for(const b of cityBuildings){
-   R(b.x+8,b.y+12,b.w,b.h,'#17131b');R(b.x,b.y,b.w,b.h,'#6b5550');R(b.x+5,b.y+5,b.w-10,b.h-10,'#8a6c5a');
+   // Объёмный каменный корпус: глубокая правая грань и нижний цоколь.
+   R(b.x+9,b.y+12,b.w+10,b.h+8,'#17131b');
+   const side=g.createLinearGradient(b.x+b.w,b.y,b.x+b.w+12,b.y);
+   side.addColorStop(0,'#40313a');side.addColorStop(1,'#17131b');
+   R(b.x+b.w-2,b.y+7,14,b.h+5,side);
+   R(b.x+5,b.y+b.h-2,b.w+7,10,'#211820');
+   R(b.x+2,b.y+2,b.w,b.h,'#6b5550');R(b.x+7,b.y+7,b.w-10,b.h-12,'#8a6c5a');
+   R(b.x+b.w-3,b.y+12,3,b.h-23,'#c0a18455');
+   R(b.x+8,b.y+b.h-8,b.w-12,2,'#b49a7b55');
    R(b.x-5,b.y-10,b.w+10,22,'#30232d');R(b.x+2,b.y-7,b.w-4,15,b.kind=='cathedral'?'#51405a':'#49333a');
    for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){R(wx,b.y+35,18,28,'#211d2b');R(wx+3,b.y+38,12,22,'#6b8490');R(wx+8,b.y+38,2,22,'#c9a45c')}
    // Кровля, каменная кладка и архитектурные акценты
@@ -619,6 +630,10 @@ function drawCityBase(){
     g.beginPath();g.moveTo(left+3,yy);g.lineTo(right-3,yy);g.stroke();
     for(let tx=left+8+(row%2)*7;tx<right-5;tx+=17){R(tx,yy+1,1,5,'#17121b88');R(tx+1,yy+1,5,1,'#c7a18a30')}
    }
+   // Толстый карниз и тёмная нижняя кромка придают крыше толщину.
+   g.strokeStyle='#17121b';g.lineWidth=6;g.beginPath();g.moveTo(b.x-15,roofBase+1);g.lineTo(b.x+b.w+15,roofBase+1);g.stroke();
+   g.strokeStyle='#9b7966';g.lineWidth=2;g.beginPath();g.moveTo(b.x-13,roofBase-2);g.lineTo(b.x+b.w+13,roofBase-2);g.stroke();
+   R(b.x-13,roofBase+1,b.w+26,4,'#211820');
    // Конёк крыши и резные края
    g.strokeStyle='#b99a79';g.lineWidth=2;g.beginPath();g.moveTo(cx,roofTop+2);g.lineTo(b.x-10,roofBase-2);g.moveTo(cx,roofTop+2);g.lineTo(b.x+b.w+10,roofBase-2);g.stroke();
    for(const ex of [b.x-12,b.x+b.w+12]){R(ex-2,roofBase-7,4,13,'#17121b');O(ex,roofBase-10,3,'#b18a62');}
