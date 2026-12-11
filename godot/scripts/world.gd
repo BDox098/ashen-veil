@@ -13,8 +13,12 @@ var brazier_lights: Array[PointLight2D] = []
 var atmosphere_clock := 0.0
 
 func _ready() -> void:
-	pixel_atlas = PIXEL_ATLAS_SCRIPT.create_atlas()
 	RenderingServer.set_default_clear_color(Color("#101416"))
+	_build_ui()
+	pixel_atlas = PIXEL_ATLAS_SCRIPT.create_atlas()
+	if pixel_atlas == null:
+		push_error("ASHEN VEIL: pixel atlas resource is missing")
+		return
 	y_sort_enabled = true
 	_build_ground()
 	_build_atmosphere()
@@ -23,7 +27,6 @@ func _ready() -> void:
 	_build_village()
 	_build_rubble()
 	_build_player()
-	_build_ui()
 
 # Logical map coordinates are projected onto an isometric 2:1 plane.
 func _iso(x: float, y: float) -> Vector2:
