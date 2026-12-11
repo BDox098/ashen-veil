@@ -126,6 +126,38 @@ function drawWisp(now){
  ctx.restore();
 }
 
+
+const hare={x:-7.1,y:5.8,vx:0,vy:0,homeX:-7.1,homeY:5.8,targetX:-7.1,targetY:5.8,phase:2.4,next:0,fleeUntil:0};
+function updateHare(dt,now){
+ const d=Math.hypot(player.x-hare.x,player.y-hare.y);
+ if(d<3.3){const a=Math.atan2(hare.y-player.y,hare.x-player.x);hare.targetX=hare.x+Math.cos(a)*3.8;hare.targetY=hare.y+Math.sin(a)*3.8;hare.fleeUntil=now+1300;}
+ else if(now>hare.next){hare.targetX=hare.homeX+Math.sin(now*.00019+hare.phase)*1.25;hare.targetY=hare.homeY+Math.cos(now*.00023+hare.phase)*.9;hare.next=now+2200;}
+ const dx=hare.targetX-hare.x,dy=hare.targetY-hare.y,k=1-Math.exp(-dt*(now<hare.fleeUntil?3.2:1.1));
+ const speed=now<hare.fleeUntil?2.5:.6;
+ hare.vx+=(Math.abs(dx+dy)>.08?dx/Math.max(.01,Math.hypot(dx,dy))*speed:0-hare.vx)*k;
+ hare.vy+=(Math.abs(dx+dy)>.08?dy/Math.max(.01,Math.hypot(dx,dy))*speed:0-hare.vy)*k;
+ let nx=hare.x+hare.vx*dt,ny=hare.y+hare.vy*dt;
+ if(!blocked(nx,ny)){hare.x=nx;hare.y=ny;}else{hare.vx*=-.35;hare.vy*=-.35;hare.next=0;}
+}
+function drawHare(now){
+ const moving=Math.hypot(hare.vx,hare.vy)>.18,hop=moving?Math.max(0,Math.sin(now*.014+hare.phase))*4:Math.sin(now*.002+hare.phase)*.7;
+ const p=worldToScreen(hare.x,hare.y,hop);
+ const dir=Math.atan2(hare.vy-hare.vx,(hare.vx+hare.vy)*.5);
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Number.isFinite(dir)?dir:0);
+ ellipse(0,2,10,4,'#171a18aa');
+ // soft brown body and haunch
+ ellipse(0,-6,9,6,'#a49a82');ellipse(-5,-5,4.5,4.5,'#8e826d');
+ // head, ears and tiny face
+ ellipse(7,-9,4.5,4,'#b7aa91');
+ ctx.save();ctx.rotate(-.16);
+ ellipse(7,-17,2,6,'#9b8d76');ellipse(11,-16,1.8,5.5,'#a99a80');
+ ellipse(8,-10,1,1,'#292824');ellipse(11,-8,1.1,.8,'#6c4a43');
+ ctx.restore();
+ // tucked feet and a pale tail
+ ellipse(-8,-2,2.4,2,'#d0c4aa');ellipse(3,-1,2.4,1.5,'#746a5b');
+ ctx.restore();
+}
+
 const solids=[{x:-5.3,y:-3.6,w:5.8,d:4.7}];
 const trees=[];for(let y=-10;y<17;y+=3.1){trees.push({x:-10.5+hash(y,1)*1.3,y,s:1+hash(y,3)*.35});trees.push({x:9.5+hash(y,7)*1.5,y:y+1,s:1+hash(y,8)*.4})}
 for(let i=0;i<24;i++)trees.push({x:(hash(i,31)>.5?1:-1)*(5.7+hash(i,4)*4),y:-9+hash(i,6)*26,s:.75+hash(i,8)*.55});
@@ -135,7 +167,7 @@ const speed=3.25;let tx=ax*speed,ty=ay*speed;const smoothing=1-Math.exp(-dt*13);
 let nx=player.x+player.dx*dt,ny=player.y+player.dy*dt;if(!blocked(nx,player.y))player.x=nx;else player.dx=0;if(!blocked(player.x,ny))player.y=ny;else player.dy=0;
 if(Math.abs(player.dx)+Math.abs(player.dy)>.2){player.walk+=dt*7;if(Math.abs(player.dx)>.1)player.face=player.dx>=0?1:-1}
 }
-function interact(){const b={x:-2.2,y:1.18};if(Math.hypot(player.x-wisp.x,player.y-wisp.y)<2.5)showToast('Лесной огонёк тихо звенит и оставляет в воздухе искры.');else if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('За дверью тишина. На косяке вырезан старый знак.');else showToast('Ветер приносит запах сырой хвои. Дорога ведёт к заброшенному поселению.')}
+function interact(){const b={x:-2.2,y:1.18};if(Math.hypot(player.x-wisp.x,player.y-wisp.y)<2.5)showToast('Лесной огонёк тихо звенит и оставляет в воздухе искры.');else if(Math.hypot(player.x-hare.x,player.y-hare.y)<2.4)showToast('Лесной заяц настороженно прислушивается к каждому шороху.');else if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('За дверью тишина. На косяке вырезан старый знак.');else showToast('Ветер приносит запах сырой хвои. Дорога ведёт к заброшенному поселению.')}
 function showToast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
 document.querySelector('#act').addEventListener('click',interact);addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let pointer=null;
@@ -148,11 +180,11 @@ function render(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,
  // world props are depth sorted by their ground coordinate
  const items=trees.map(t=>({y:t.y,draw:()=>tree(t.x,t.y,t.s)}));
  for(let i=0;i<34;i++){let x=(hash(i,81)>.5?1:-1)*(4.2+hash(i,82)*6),y=-9+hash(i,83)*25;items.push({y,draw:()=>rock(x,y,.5+hash(i,84)*.7)})}
- items.push({y:1.1,draw:building});items.push({y:wisp.y,draw:()=>drawWisp(performance.now())});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());lantern(performance.now());atmosphere(performance.now());
+ items.push({y:1.1,draw:building});items.push({y:wisp.y,draw:()=>drawWisp(performance.now())});items.push({y:hare.y,draw:()=>drawHare(performance.now())});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());lantern(performance.now());atmosphere(performance.now());
  // vignette
  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(.55,'#00000000');v.addColorStop(1,'#090d0d99');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;move(dt);updateWisp(dt,now);camera.x+=(player.x-camera.x)*(1-Math.exp(-dt*4.5));camera.y+=(player.y-camera.y)*(1-Math.exp(-dt*4.5));render();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;move(dt);updateWisp(dt,now);updateHare(dt,now);camera.x+=(player.x-camera.x)*(1-Math.exp(-dt*4.5));camera.y+=(player.y-camera.y)*(1-Math.exp(-dt*4.5));render();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
 </script>
