@@ -27,3 +27,9 @@ The project is moving to a cohesive isometric pixel-art presentation. Existing S
 - Free sample includes 45 images and a Godot 4 edition; its standard licence permits commercial/non-commercial project use and editing, but prohibits redistributing the raw asset pack.
 - Candidate terrain companion: Mythryl Studio, 2D Pixel Terrain: https://mythrylstudio.itch.io/pixel-terrain
 - The two packs are visually and technically designed as isometric 32px/64px families. Check the actual downloaded sample files and import settings before integrating; neither pack is yet copied into this repository.
+
+
+## Additional environment research
+
+- Kipperfalcon, "[FREE] Forest Isometric Pixel art" — CC0, 115 assets including 88 tiles, 17 foliage pieces, 5 tree types and 5 rocks. Source: https://opengameart.org/content/free-forest-isometric-pixel-art
+- The pack is a strong candidate for the forest pass. Its archive download was not available to the current build environment, so no unverified sprite files were copied into the game.
