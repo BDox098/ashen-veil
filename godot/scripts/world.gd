@@ -179,7 +179,8 @@ func _build_village() -> void:
 	_add_broken_fence(_iso(440, 230))
 	_add_brazier(_iso(-300, 330))
 	_add_brazier(_iso(320, -10))
-	_add_imported_ruin(_iso(720, 140), 2.35)
+	_add_imported_ruin(_iso(720, 140), 2.35, 0.0, false)
+	_add_imported_ruin(_iso(-920, 180), 1.85, -8.0, true)
 
 func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	var house := Node2D.new()
@@ -223,10 +224,11 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	chapel.add_child(sprite)
 
-func _add_imported_ruin(at: Vector2, scale_factor: float) -> void:
+func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mirrored: bool = false) -> void:
 	# CC0 isometric ruin by nicubunu (OpenGameArt); kept as original SVG.
 	var ruin := Node2D.new()
 	ruin.position = at
+	ruin.rotation_degrees = angle
 	ruin.z_index = 0
 	add_child(ruin)
 	var shadow := Polygon2D.new()
@@ -239,7 +241,7 @@ func _add_imported_ruin(at: Vector2, scale_factor: float) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = preload("res://art/imported_ruins_cc0.svg")
 	sprite.position = Vector2(0, -42)
-	sprite.scale = Vector2.ONE * scale_factor
+	sprite.scale = Vector2(-scale_factor if mirrored else scale_factor, scale_factor)
 	sprite.modulate = Color("#c0c2b9")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ruin.add_child(sprite)
