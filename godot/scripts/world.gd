@@ -275,7 +275,7 @@ func _build_player() -> void:
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 4.0
-	camera.zoom = Vector2(1.05, 1.05)
+	camera.zoom = Vector2(1.55, 1.55)
 	player.add_child(camera)
 	camera.make_current()
 
@@ -284,23 +284,23 @@ func _build_ui() -> void:
 	add_child(layer)
 	mobile_hint = Label.new()
 	mobile_hint.text = "ASHEN VEIL  •  ЗАБРОШЕННАЯ ДЕРЕВНЯ"
-	mobile_hint.position = Vector2(22, 18)
+	mobile_hint.position = Vector2(28, 22)
 	mobile_hint.add_theme_color_override("font_color", Color("#b7b3a8"))
-	mobile_hint.add_theme_font_size_override("font_size", 15)
+	mobile_hint.add_theme_font_size_override("font_size", 18)
 	layer.add_child(mobile_hint)
 	var note := Label.new()
 	note.text = "ИЗОМЕТРИЧЕСКИЙ МИР • GODOT 4"
-	note.position = Vector2(22, 43)
+	note.position = Vector2(28, 52)
 	note.add_theme_color_override("font_color", Color("#777d78"))
 	note.add_theme_font_size_override("font_size", 11)
 	layer.add_child(note)
 	var pad = touch_pad_script.new()
 	pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	pad.offset_left = 24
-	pad.offset_top = -194
-	pad.offset_right = 194
-	pad.offset_bottom = -24
-	pad.custom_minimum_size = Vector2(170, 170)
+	pad.offset_left = 30
+	pad.offset_top = -220
+	pad.offset_right = 220
+	pad.offset_bottom = -30
+	pad.custom_minimum_size = Vector2(190, 190)
 	layer.add_child(pad)
 	pad.move_changed.connect(player.set_touch_input)
 
