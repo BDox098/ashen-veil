@@ -102,36 +102,14 @@ func _build_forest() -> void:
 func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	var tree := Node2D.new()
 	tree.position = at
-	tree.scale = Vector2.ONE * scale_factor
 	tree.z_index = int(at.y)
 	add_child(tree)
-	_add_diamond(tree, Vector2(9, 12), Vector2(47, 16), Color(0.004, 0.007, 0.007, 0.62))
-	var trunk := Polygon2D.new()
-	trunk.polygon = PackedVector2Array([
-		Vector2(-10, 5), Vector2(-7, -54), Vector2(-18, -103),
-		Vector2(-8, -91), Vector2(-1, -143), Vector2(5, -91),
-		Vector2(23, -69), Vector2(8, -72), Vector2(12, 5)
-	])
-	trunk.color = Color("#302e29")
-	tree.add_child(trunk)
-	var lit_edge := Polygon2D.new()
-	lit_edge.polygon = PackedVector2Array([
-		Vector2(-7, -53), Vector2(-13, -99), Vector2(-5, -91),
-		Vector2(1, -137), Vector2(2, -79), Vector2(5, 2), Vector2(-2, 4)
-	])
-	lit_edge.color = Color("#494238")
-	tree.add_child(lit_edge)
-	var branches := [
-		PackedVector2Array([Vector2(-8, -67), Vector2(-49, -105), Vector2(-78, -113), Vector2(-45, -101), Vector2(-4, -57)]),
-		PackedVector2Array([Vector2(3, -91), Vector2(40, -132), Vector2(72, -143), Vector2(43, -124), Vector2(0, -82)]),
-		PackedVector2Array([Vector2(-1, -111), Vector2(-26, -151), Vector2(-19, -181), Vector2(-12, -148), Vector2(5, -109)]),
-		PackedVector2Array([Vector2(12, -69), Vector2(49, -91), Vector2(68, -87), Vector2(45, -83), Vector2(8, -59)])
-	]
-	for points in branches:
-		var branch := Polygon2D.new()
-		branch.polygon = points
-		branch.color = Color("#39332d")
-		tree.add_child(branch)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/dead_tree.svg")
+	sprite.position = Vector2(0, -205)
+	sprite.scale = Vector2.ONE * (0.48 * scale_factor)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	tree.add_child(sprite)
 
 func _build_village() -> void:
 	_add_ruined_house(_iso(280, -110), 1.0)
