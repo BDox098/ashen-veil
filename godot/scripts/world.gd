@@ -63,6 +63,7 @@ func _build_ground() -> void:
 		_iso(1450, 900), _iso(-1450, 900)
 	])
 	add_child(ground)
+	_build_worn_path()
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 24117
@@ -130,6 +131,67 @@ func _build_ground() -> void:
 		detail.z_index = -88
 		detail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(detail)
+
+func _build_worn_path() -> void:
+	# A continuous, slightly ragged earth track sits beneath the individual stones.
+	# Its stepped outline is sampled in short sections to retain the pixel-art feel.
+	var outer_edge := PackedVector2Array()
+	var inner_edge := PackedVector2Array()
+	var path_rng := RandomNumberGenerator.new()
+	path_rng.seed = 31807
+	for i in range(31):
+		var gx := -900.0 + float(i) * 60.0
+		var gy := 210.0 + sin(float(i) * 0.23) * 85.0
+		var here := _iso(gx, gy)
+		var prev_x := maxf(-900.0, gx - 12.0)
+		var next_x := minf(900.0, gx + 12.0)
+		var prev_y := 210.0 + sin(((prev_x + 900.0) / 60.0) * 0.23) * 85.0
+		var next_y := 210.0 + sin(((next_x + 900.0) / 60.0) * 0.23) * 85.0
+		var tangent := (_iso(next_x, next_y) - _iso(prev_x, prev_y)).normalized()
+		var normal := Vector2(-tangent.y, tangent.x)
+		var roughness := path_rng.randf_range(-3.0, 3.0)
+		var half_width := 23.0 + path_rng.randf_range(-2.5, 2.5)
+		outer_edge.append(here + normal * (half_width + roughness))
+		inner_edge.append(here - normal * (half_width - roughness))
+	var outline := outer_edge.duplicate()
+	for i in range(inner_edge.size() - 1, -1, -1):
+		outline.append(inner_edge[i])
+	var path_shadow := Polygon2D.new()
+	path_shadow.polygon = outline
+	path_shadow.color = Color("#252b28")
+	path_shadow.z_index = -97
+	add_child(path_shadow)
+
+	var worn_surface := Polygon2D.new()
+	var surface_points := PackedVector2Array()
+	for i in range(31):
+		var gx := -900.0 + float(i) * 60.0
+		var gy := 210.0 + sin(float(i) * 0.23) * 85.0
+		var here := _iso(gx, gy)
+		var prev_x := maxf(-900.0, gx - 12.0)
+		var next_x := minf(900.0, gx + 12.0)
+		var prev_y := 210.0 + sin(((prev_x + 900.0) / 60.0) * 0.23) * 85.0
+		var next_y := 210.0 + sin(((next_x + 900.0) / 60.0) * 0.23) * 85.0
+		var tangent := (_iso(next_x, next_y) - _iso(prev_x, prev_y)).normalized()
+		var normal := Vector2(-tangent.y, tangent.x)
+		var half_width := 16.0 + sin(float(i) * 1.7) * 1.8
+		surface_points.append(here + normal * half_width)
+	for i in range(30, -1, -1):
+		var gx := -900.0 + float(i) * 60.0
+		var gy := 210.0 + sin(float(i) * 0.23) * 85.0
+		var here := _iso(gx, gy)
+		var prev_x := maxf(-900.0, gx - 12.0)
+		var next_x := minf(900.0, gx + 12.0)
+		var prev_y := 210.0 + sin(((prev_x + 900.0) / 60.0) * 0.23) * 85.0
+		var next_y := 210.0 + sin(((next_x + 900.0) / 60.0) * 0.23) * 85.0
+		var tangent := (_iso(next_x, next_y) - _iso(prev_x, prev_y)).normalized()
+		var normal := Vector2(-tangent.y, tangent.x)
+		var half_width := 16.0 + sin(float(i) * 1.7) * 1.8
+		surface_points.append(here - normal * half_width)
+	worn_surface.polygon = surface_points
+	worn_surface.color = Color("#393a34")
+	worn_surface.z_index = -96
+	add_child(worn_surface)
 
 func _add_diamond(parent: Node2D, offset: Vector2, size: Vector2, tint: Color) -> void:
 	var shape := Polygon2D.new()
