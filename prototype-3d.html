@@ -274,7 +274,7 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
      const desired=Math.atan2(moveX,moveZ);
      let angle=desired-hero.rotation.y;
      angle=Math.atan2(Math.sin(angle),Math.cos(angle));
-     hero.rotation.y+=angle*(1-Math.exp(-3.8*dt));
+     hero.rotation.y+=angle*(1-Math.exp(-3.2*dt));
      walkPhase+=dt*10;
    }
    const stride=moving?Math.sin(walkPhase):0;
@@ -286,7 +286,7 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    const targetYaw=hero.rotation.y-Math.PI;
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
-   cameraYaw+=yawDelta*(1-Math.exp(-2.2*dt));
+   cameraYaw+=yawDelta*(1-Math.exp(-1.95*dt));
    const target=new THREE.Vector3(hero.position.x,1.32,hero.position.z);
    const distance=6.35, cameraHeight=3.65;
    desiredCameraPosition.set(
