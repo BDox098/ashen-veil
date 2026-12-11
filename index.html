@@ -603,7 +603,7 @@ function drawCityBase(){
    if(b.kind!='cathedral'){R(b.x+b.w/2-18,b.y+8,36,13,'#241a23');R(b.x+b.w/2-15,b.y+10,30,8,'#9b7952');g.font='7px Georgia';g.textAlign='center';text(b.kind=='tavern'?'ВОРОН':b.kind=='forge'?'КУЗНЯ':b.kind=='shop'?'ТОВАРЫ':'ДОМ',b.x+b.w/2,b.y+17)}
    for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){glow(wx+9,b.y+51,22,'#e6a45a22');R(wx+3,b.y+38,12,2,'#b8a18a')}
    R(b.doorX-13,b.doorY-24,26,34,'#1b1118');R(b.doorX-9,b.doorY-20,18,28,'#54302c');O(b.doorX+6,b.doorY-7,2,'#e0b552');
-   R(b.x+8,b.y+6,b.w-16,3,'#c9a45c');g.font='12px Georgia';g.textAlign='center';text(b.name,b.x+b.w/2,b.y-18);
+   R(b.x+8,b.y+6,b.w-16,3,'#c9a45c');
    if(b.kind=='cathedral'){R(b.x+b.w/2-5,b.y-36,10,26,'#30232d');R(b.x+b.w/2-2,b.y-43,4,22,'#c9a45c')}
   }
   // Готические скатные крыши, черепица и слуховые окна
@@ -675,33 +675,47 @@ function drawCityBase(){
    // Старое место вывески освобождено: теперь она висит поверх фасада и не перекрывается крышей.
    R(x+20,y+70,w-40,5,'#30212a');R(x+22,y+75,w-44,10,'#762f3b');
    for(let ax=x+24;ax<x+w-25;ax+=14){R(ax,y+75,7,10,'#b18a62');R(ax+7,y+75,7,10,'#632b38');g.beginPath();g.moveTo(ax,y+84);g.lineTo(ax+7,y+91);g.lineTo(ax+14,y+84);g.closePath();g.fillStyle='#6b2937';g.fill()}
-   // Крыша таверны: единая геометрия скатов. Половина ширины
-   // рассчитывается от конька к карнизу, поэтому черепица не выходит за контур.
-   const roofTop=y-53, roofBase=y+15, roofLeft=x-17, roofRight=x+w+17, roofRise=roofBase-roofTop;
+   // Новая высокая двускатная кровля таверны с глубиной и отдельными плоскостями.
+   const roofTop=y-61,roofBase=y+17,roofLeft=x-22,roofRight=x+w+22,roofRise=roofBase-roofTop;
+   // Тень и задний скат создают толщину крыши, а не плоский треугольник.
    g.save();
+   g.beginPath();g.moveTo(cx+4,roofTop+5);g.lineTo(roofRight+12,roofBase+9);g.lineTo(roofLeft+12,roofBase+9);g.closePath();
+   g.fillStyle='#100d16';g.fill();
+   // Передняя кровля обрезается по точному контуру двух скатов.
    g.beginPath();g.moveTo(cx,roofTop);g.lineTo(roofRight,roofBase);g.lineTo(roofLeft,roofBase);g.closePath();g.clip();
    const roof=g.createLinearGradient(roofLeft,roofTop,roofRight,roofBase);
-   roof.addColorStop(0,'#79616b');roof.addColorStop(.42,'#51404e');roof.addColorStop(1,'#211b29');
+   roof.addColorStop(0,'#927783');roof.addColorStop(.32,'#594352');roof.addColorStop(1,'#211a29');
    g.fillStyle=roof;g.fillRect(roofLeft,roofTop,roofRight-roofLeft,roofRise);
-   // Правая плоскость ската темнее — появляется читаемый объём.
+   // Разделение скатов: левый ловит сумеречный свет, правый уходит в холодную тень.
    g.beginPath();g.moveTo(cx,roofTop);g.lineTo(roofRight,roofBase);g.lineTo(cx,roofBase);g.closePath();
-   const shade=g.createLinearGradient(cx,roofTop,roofRight,roofBase);shade.addColorStop(0,'#17131d18');shade.addColorStop(1,'#100d18a8');
+   let shade=g.createLinearGradient(cx,roofTop,roofRight,roofBase);shade.addColorStop(0,'#21192522');shade.addColorStop(.55,'#17131f77');shade.addColorStop(1,'#090811dd');
    g.fillStyle=shade;g.fill();
-   // Отдельные ряды черепицы с правильной шириной внутри треугольника.
-   for(let rr=0;rr<8;rr++){
-    const yy=roofTop+9+rr*7.2;
-    const half=((yy-roofTop)/roofRise)*((roofRight-roofLeft)/2);
-    const left=cx-half+3,right=cx+half-3;
-    g.strokeStyle=rr%2?'#c9aa9850':'#17131d99';g.lineWidth=1;
-    g.beginPath();g.moveTo(left,yy);g.lineTo(right,yy);g.stroke();
-    const tileW=11,step=13,offset=(rr%2)*6;
-    for(let tx=left+5+offset;tx<right-5;tx+=step){
-     R(tx,yy+1,tileW,5,rr%2?'#725663':'#3b303f');
-     R(tx+1,yy+1,tileW-3,1,'#c6a18b55');
-     R(tx+tileW-1,yy+2,1,3,'#17131d88');
+   g.beginPath();g.moveTo(roofLeft,roofBase);g.lineTo(cx,roofTop);g.lineTo(cx,roofBase);g.closePath();
+   shade=g.createLinearGradient(roofLeft,roofTop,cx,roofBase);shade.addColorStop(0,'#c19aa044');shade.addColorStop(1,'#17131d33');g.fillStyle=shade;g.fill();
+   // Глубокие ряды сланцевой черепицы с чередованием швов.
+   for(let rr=0;rr<10;rr++){
+    const yy=roofTop+8+rr*6.8,half=((yy-roofTop)/roofRise)*((roofRight-roofLeft)/2),left=cx-half+3,right=cx+half-3;
+    g.strokeStyle=rr%2?'#d1b3a34d':'#0c0a1299';g.lineWidth=1;g.beginPath();g.moveTo(left,yy);g.lineTo(right,yy);g.stroke();
+    const step=12,offset=rr%2?6:0;
+    for(let tx=left+4+offset;tx<right-5;tx+=step){
+     R(tx,yy+1,10,5,rr%2?'#725a6b':'#403443');R(tx+1,yy+1,7,1,'#d0ad9c66');R(tx+8,yy+2,1,3,'#17131d99');
     }
    }
    g.restore();
+   // Выраженный конёк, тяжёлые торцевые доски и металлические накладки.
+   g.strokeStyle='#17121b';g.lineWidth=9;g.lineCap='square';g.beginPath();g.moveTo(roofLeft-2,roofBase+1);g.lineTo(cx,roofTop-2);g.lineTo(roofRight+2,roofBase+1);g.stroke();
+   g.strokeStyle='#b99a7c';g.lineWidth=2;g.beginPath();g.moveTo(roofLeft+1,roofBase-3);g.lineTo(cx,roofTop+2);g.lineTo(roofRight-1,roofBase-3);g.stroke();
+   g.strokeStyle='#e0c49b';g.lineWidth=2;g.beginPath();g.moveTo(cx-1,roofTop-5);g.lineTo(cx+1,roofTop+7);g.stroke();
+   // Кованые скобы и концы стропил.
+   for(let i=0;i<7;i++){const t=(i+1)/8,yy=roofTop+roofRise*t,half=(roofRight-roofLeft)*t/2;for(const side of [-1,1]){const xx=cx+side*half;R(xx-2,yy-2,4,5,'#211923');O(xx,yy,1.3,'#c3a078')}}
+   // Небольшие слуховые окна, встроенные в скат.
+   for(const side of [-1,1]){
+    const dx=side*43,dy=roofTop+35;
+    g.beginPath();g.moveTo(cx+dx-10,dy+8);g.lineTo(cx+dx-10,dy-3);g.lineTo(cx+dx,dy-15);g.lineTo(cx+dx+10,dy-3);g.lineTo(cx+dx+10,dy+8);g.closePath();
+    g.fillStyle='#211923';g.fill();g.strokeStyle='#b18b70';g.lineWidth=2;g.stroke();
+    R(cx+dx-6,dy-2,12,10,'#d99b58');R(cx+dx-1,dy-2,2,10,'#49313a');glow(cx+dx,dy+2,20,'#ffb45c55');
+    R(cx+dx-13,dy+8,26,3,'#29202b');
+   }
    // Толстые каменно-деревянные карнизы и металлические накладки на скатах.
    g.strokeStyle='#17131d';g.lineWidth=7;g.beginPath();g.moveTo(roofLeft-2,roofBase);g.lineTo(cx,roofTop);g.lineTo(roofRight+2,roofBase);g.stroke();
    g.strokeStyle='#b89a7b';g.lineWidth=2;g.beginPath();g.moveTo(roofLeft+2,roofBase-3);g.lineTo(cx,roofTop+2);g.lineTo(roofRight-2,roofBase-3);g.stroke();
@@ -850,8 +864,7 @@ function drawCity(){
  for(let i=0;i<7;i++){const x=((i*91-time*(4+i%3)*1.5)%560+560)%560-40,y=155+i*15+Math.sin(time*.35+i)*5;g.globalAlpha=.035+(i%3)*.012;g.fillStyle='#c1bdc5';g.beginPath();g.ellipse(x,y,54+i%3*17,5+i%2*3,-.04,0,Math.PI*2);g.fill()}
  for(let i=0;i<22;i++){const x=((i*83+time*(2+(i%4)))%520)-20;const y=(i*47+Math.sin(time*.45+i)*13+time*(.8+i%3)*.45)%290;g.globalAlpha=.08+(i%4)*.025;g.fillStyle=i%5==0?'#b8a58d':'#b8b6bd';g.fillRect(x,y,1,1)}
  g.globalAlpha=1;g.fillStyle='#09091018';g.fillRect(0,0,480,270);
- if(state=='city'){g.fillStyle='#160f18cc';g.fillRect(8,8,148,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,147,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText('ВАЛЬДХЕЙМ  •  СУМЕРКИ',16,22)}
- else {g.fillStyle='#160f18cc';g.fillRect(8,8,132,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,131,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText(currentBuilding?currentBuilding.name.toUpperCase():'ИНТЕРЬЕР',16,22)}
+ if(state=='interior'){g.fillStyle='#160f18cc';g.fillRect(8,8,132,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,131,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText(currentBuilding?currentBuilding.name.toUpperCase():'ИНТЕРЬЕР',16,22)}
  g.restore();
 }
 function draw(){if(state=='city'||state=='interior'){drawCity();return}oldDraw()}
