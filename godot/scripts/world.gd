@@ -10,6 +10,7 @@ const FOREST_TREE_TEXTURES: Array[Texture2D] = [
 	preload("res://art/foliage_008.png"),
 	preload("res://art/foliage_010.png")
 ]
+const GROUND_DETAIL_ATLAS: Texture2D = preload("res://art/ground_details.png")
 const DEAD_TREE_TEXTURES: Array[Texture2D] = [
 	preload("res://art/foliage_022.png"),
 	preload("res://art/foliage_024.png"),
@@ -92,9 +93,6 @@ func _build_ground() -> void:
 		_add_diamond(stone, Vector2(1, 4), Vector2(24, 9), Color("#151b19"))
 		_add_diamond(stone, Vector2.ZERO, Vector2(22, 8), Color("#454740") if i % 4 else Color("#383d39"))
 
-	for i in range(48):
-		var p := _iso(rng.randf_range(-1250, 1250), rng.randf_range(-760, 760))
-		_add_scrub(p, rng.randf_range(0.65, 1.25), rng)
 
 	# New hand-authored pixel textures: moss, cracked earth and dead leaves.
 	var ground_textures: Array[Texture2D] = [
@@ -102,7 +100,7 @@ func _build_ground() -> void:
 		preload("res://art/cracked_earth.svg"),
 		preload("res://art/dead_leaves.svg")
 	]
-	for i in range(112):
+	for i in range(82):
 		var patch := Sprite2D.new()
 		patch.texture = ground_textures[rng.randi_range(0, ground_textures.size() - 1)]
 		patch.position = _iso(rng.randf_range(-1320, 1320), rng.randf_range(-780, 780))
@@ -111,6 +109,37 @@ func _build_ground() -> void:
 		patch.z_index = -95
 		patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(patch)
+
+	# Crisp, hand-clustered pixel details break up the broad ground planes.
+	for i in range(235):
+		var detail := Sprite2D.new()
+		var roll := rng.randf()
+		var tile_index := 0
+		if roll < 0.22:
+			tile_index = 0
+		elif roll < 0.39:
+			tile_index = 1
+		elif roll < 0.56:
+			tile_index = 2
+		elif roll < 0.77:
+			tile_index = 3
+		elif roll < 0.86:
+			tile_index = 4
+		elif roll < 0.91:
+			tile_index = 5
+		elif roll < 0.96:
+			tile_index = 6
+		else:
+			tile_index = 7
+		var atlas := AtlasTexture.new()
+		atlas.atlas = GROUND_DETAIL_ATLAS
+		atlas.region = Rect2(tile_index * 32, 0, 32, 32)
+		detail.texture = atlas
+		detail.position = _iso(rng.randf_range(-1330, 1330), rng.randf_range(-790, 790))
+		detail.scale = Vector2.ONE * rng.randf_range(0.62, 1.08)
+		detail.z_index = -88
+		detail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(detail)
 
 func _add_diamond(parent: Node2D, offset: Vector2, size: Vector2, tint: Color) -> void:
 	var shape := Polygon2D.new()
