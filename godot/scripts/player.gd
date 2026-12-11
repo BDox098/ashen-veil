@@ -36,7 +36,7 @@ func _ready() -> void:
 	visual_sprite = Sprite2D.new()
 	visual_sprite.texture = preload("res://art/ashen_knight.svg")
 	visual_sprite.position = base_sprite_position
-	visual_sprite.scale = Vector2(0.68, 0.68)
+	visual_sprite.scale = Vector2(0.52, 0.52)
 	visual_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visual_sprite.z_index = 1
 	add_child(visual_sprite)
@@ -59,4 +59,4 @@ func _process(delta: float) -> void:
 		lean = sin(animation_clock * 1.2) * 0.008
 	visual_sprite.position = base_sprite_position + Vector2(0.0, -bob)
 	visual_sprite.rotation = lean
-	visual_sprite.scale = Vector2(0.68 / squash, 0.68 * squash)
+	visual_sprite.scale = Vector2(0.52 / squash, 0.52 * squash)
