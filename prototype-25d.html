@@ -83,9 +83,12 @@ function playerDraw(t){
  const p=worldToScreen(player.x,player.y),moving=Math.hypot(player.dx,player.dy)>.12;
  const step=moving?Math.sin(player.walk*10)*3.2:0;
  const vx=player.dx-player.dy,vy=(player.dx+player.dy)*.5;
- const angle=moving?Math.atan2(vy,vx)+Math.PI/2:Math.PI;
+ // Keep the knight's head upright: only mirror left/right and add a tiny
+ // movement lean. Rotating the whole drawing made the idle pose upside down.
+ const facing=vx<-.04?-1:1;
+ const lean=clamp(vy*.035,-.10,.10);
  ellipse(p.x,p.y+3,14,5,'#171a18aa');
- ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(facing,1);ctx.rotate(lean);
  line([{x:-4,y:-5},{x:-5-step*.55,y:-14},{x:-4-step,y:-22}], '#211f20',4.5);
  line([{x:4,y:-5},{x:5+step*.55,y:-14},{x:4+step,y:-22}], '#211f20',4.5);
  line([{x:-4,y:-6},{x:-7-step,y:-7}], '#6f5948',3);line([{x:4,y:-6},{x:7+step,y:-7}], '#6f5948',3);
