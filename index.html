@@ -536,13 +536,25 @@ function cityUpdate(dt){
  p.x+=x*spd*dt;p.y+=y*spd*dt;
  if(state=='city'){
   p.x=Math.max(28,Math.min(CITY_W-28,p.x));p.y=Math.max(35,Math.min(CITY_H-28,p.y));
+  // Здания имеют отдельный твёрдый контур: силуэт крыши + каменный корпус.
+  // Проверяем точку ног героя, а не весь спрайт, как в top-down RPG.
+  const citySolidAt=(px,py,b)=>{
+   const fx=px,fy=py+6,cx=b.x+b.w/2,top=b.y-42,base=b.y+13;
+   const t=Math.max(0,Math.min(1,(fy-top)/(base-top)));
+   const roofHit=fy>=top&&fy<=base&&Math.abs(fx-cx)<=t*(b.w/2+15);
+   const bodyHit=fx>=b.x-5&&fx<=b.x+b.w+12&&fy>=b.y+8&&fy<=b.y+b.h+12;
+   const doorOpen=Math.abs(fx-b.doorX)<19&&fy>=b.y+b.h-18&&fy<=b.y+b.h+18;
+   return (roofHit||bodyHit)&&!doorOpen;
+  };
+  // Раздельное разрешение осей: можно скользить вдоль фасада и углов.
   for(const b of cityBuildings){
-   // Полный габарит здания включает выступающий скат крыши.
-   // Персонаж не может ходить по нарисованной кровле или сквозь стены.
-   const inX=p.x>b.x-25&&p.x<b.x+b.w+25;
-   const inY=p.y>b.y-48&&p.y<b.y+b.h+10;
-   const doorGap=Math.abs(p.x-b.doorX)<23&&p.y>b.y+b.h-18;
-   if(inX&&inY&&!doorGap){p.x=ox;p.y=oy;break}
+   if(citySolidAt(p.x,p.y,b)){
+    const canX=!cityBuildings.some(q=>citySolidAt(p.x,oy,q));
+    const canY=!cityBuildings.some(q=>citySolidAt(ox,p.y,q));
+    if(canX)p.y=oy;
+    else if(canY)p.x=ox;
+    else{p.x=ox;p.y=oy}
+   }
   }
   // Раздельная проверка осей не даёт проскальзывать сквозь стволы.
   for(const t of CITY_TREES){
