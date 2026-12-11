@@ -59,7 +59,9 @@ func _ready() -> void:
 	_build_branch_paths()
 	_build_village_square()
 	_build_landmarks()
+	_build_abandoned_stall()
 	_build_npc()
+	_build_pilgrim()
 	_register_location_interactions()
 	_build_quest_marker()
 	_build_rubble()
@@ -418,6 +420,7 @@ func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	tree.position = at
 	tree.z_index = 0
 	add_child(tree)
+	_add_circle_obstacle(tree, 11.0)
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
 		Vector2(-62, 3), Vector2(-4, -13), Vector2(66, 4),
@@ -450,6 +453,7 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	tree.position = at
 	tree.z_index = 0
 	add_child(tree)
+	_add_circle_obstacle(tree, 9.0)
 	var variant := int(absf(at.x * 0.29 + at.y * 0.47)) % DEAD_TREE_TEXTURES.size()
 	var sprite := Sprite2D.new()
 	sprite.texture = DEAD_TREE_TEXTURES[variant]
@@ -566,6 +570,7 @@ func _build_landmarks() -> void:
 	memorial.position = _iso(440, 230)
 	memorial.z_index = 0
 	add_child(memorial)
+	_add_circle_obstacle(memorial, 13.0)
 	_add_diamond(memorial, Vector2(0, 7), Vector2(28, 10), Color(0.0, 0.0, 0.0, 0.55))
 	var plinth := Polygon2D.new()
 	plinth.polygon = PackedVector2Array([
@@ -615,6 +620,127 @@ func _build_landmarks() -> void:
 	sign_text.add_theme_color_override("font_color", Color("#d0c3a8"))
 	sign.add_child(sign_text)
 
+func _add_circle_obstacle(parent: Node2D, radius: float, offset: Vector2 = Vector2.ZERO) -> void:
+	var body := StaticBody2D.new()
+	body.position = offset
+	body.collision_layer = 1
+	body.collision_mask = 1
+	var collision := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+
+func _add_rectangle_obstacle(parent: Node2D, dimensions: Vector2, offset: Vector2 = Vector2.ZERO) -> void:
+	var body := StaticBody2D.new()
+	body.position = offset
+	body.collision_layer = 1
+	body.collision_mask = 1
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+
+func _build_abandoned_stall() -> void:
+	var stall := Node2D.new()
+	stall.position = _iso(100, -200)
+	stall.z_index = 0
+	add_child(stall)
+	_add_rectangle_obstacle(stall, Vector2(48, 24), Vector2(0, 5))
+	_add_diamond(stall, Vector2(0, 8), Vector2(38, 12), Color(0.0, 0.0, 0.0, 0.48))
+	for x in [-23.0, 23.0]:
+		var leg := Polygon2D.new()
+		leg.position = Vector2(x, -3)
+		leg.polygon = PackedVector2Array([Vector2(-3, -15), Vector2(3, -15), Vector2(4, 8), Vector2(-4, 8)])
+		leg.color = Color("#49392d")
+		stall.add_child(leg)
+	var counter := Polygon2D.new()
+	counter.position = Vector2(0, -16)
+	counter.polygon = PackedVector2Array([
+		Vector2(-34, -5), Vector2(0, -15), Vector2(34, -5),
+		Vector2(0, 5)
+	])
+	counter.color = Color("#594635")
+	stall.add_child(counter)
+	var cloth := Polygon2D.new()
+	cloth.position = Vector2(0, -38)
+	cloth.polygon = PackedVector2Array([
+		Vector2(-40, -8), Vector2(-4, -18), Vector2(38, -7),
+		Vector2(32, 4), Vector2(-35, 4)
+	])
+	cloth.color = Color("#5b5142")
+	stall.add_child(cloth)
+	var torn_edge := Line2D.new()
+	torn_edge.points = PackedVector2Array([Vector2(-35, 4), Vector2(-20, 10), Vector2(-8, 3), Vector2(7, 11), Vector2(20, 3), Vector2(32, 4)])
+	torn_edge.width = 2.0
+	torn_edge.default_color = Color("#40372e")
+	stall.add_child(torn_edge)
+	for i in range(2):
+		var crate := Polygon2D.new()
+		crate.position = Vector2(-19.0 + float(i) * 38.0, 8)
+		crate.polygon = PackedVector2Array([
+			Vector2(-9, -9), Vector2(8, -9), Vector2(10, 7),
+			Vector2(-8, 7)
+		])
+		crate.color = Color("#514234")
+		stall.add_child(crate)
+		var slat := Line2D.new()
+		slat.points = PackedVector2Array([Vector2(-7, -6), Vector2(7, 4)])
+		slat.width = 1.5
+		slat.default_color = Color("#292722")
+		crate.add_child(slat)
+
+func _build_pilgrim() -> void:
+	var pilgrim := Node2D.new()
+	pilgrim.position = _iso(520, 260)
+	pilgrim.z_index = 0
+	add_child(pilgrim)
+	_add_circle_obstacle(pilgrim, 8.0)
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-11, 1), Vector2(-7, -3), Vector2(7, -3),
+		Vector2(12, 1), Vector2(6, 4), Vector2(-7, 4)
+	])
+	shadow.color = Color(0.0, 0.0, 0.0, 0.5)
+	pilgrim.add_child(shadow)
+	var robe := Polygon2D.new()
+	robe.position = Vector2(0, -17)
+	robe.polygon = PackedVector2Array([
+		Vector2(0, -22), Vector2(9, -15), Vector2(12, 8),
+		Vector2(7, 10), Vector2(-8, 10), Vector2(-12, 5), Vector2(-8, -15)
+	])
+	robe.color = Color("#4c5149")
+	pilgrim.add_child(robe)
+	var hood := Polygon2D.new()
+	hood.position = Vector2(0, -37)
+	hood.polygon = PackedVector2Array([
+		Vector2(-9, -3), Vector2(-5, -12), Vector2(5, -12),
+		Vector2(10, -3), Vector2(7, 7), Vector2(-7, 7)
+	])
+	hood.color = Color("#716b58")
+	pilgrim.add_child(hood)
+	var face := Polygon2D.new()
+	face.position = Vector2(0, -35)
+	face.polygon = PackedVector2Array([
+		Vector2(-4, -2), Vector2(4, -2), Vector2(4, 4), Vector2(-4, 4)
+	])
+	face.color = Color("#9b876e")
+	pilgrim.add_child(face)
+	var staff := Line2D.new()
+	staff.points = PackedVector2Array([Vector2(12, -30), Vector2(14, 4)])
+	staff.width = 2.0
+	staff.default_color = Color("#574532")
+	pilgrim.add_child(staff)
+	var name_label := Label.new()
+	name_label.text = "ПАЛОМНИК"
+	name_label.position = Vector2(-29, -61)
+	name_label.add_theme_font_size_override("font_size", 6)
+	name_label.add_theme_color_override("font_color", Color("#bcb39e"))
+	pilgrim.add_child(name_label)
+
 func _build_village_square() -> void:
 	# A broken paved court ties the chapel, well and surviving houses into one place.
 	var plaza := Polygon2D.new()
@@ -662,6 +788,7 @@ func _build_npc() -> void:
 	npc.position = _iso(-20, -60)
 	npc.z_index = 0
 	add_child(npc)
+	_add_circle_obstacle(npc, 8.0)
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
 		Vector2(-13, 1), Vector2(-8, -4), Vector2(8, -4),
@@ -736,7 +863,9 @@ func _register_location_interactions() -> void:
 		{"id": "well", "name": "Старый колодец", "position": _iso(-90, -180)},
 		{"id": "chapel", "name": "Разрушенная часовня", "position": _iso(-760, -560)},
 		{"id": "house", "name": "Пепелище у дома", "position": _iso(280, -110)},
-		{"id": "memorial", "name": "Камень памяти", "position": _iso(440, 230)}
+		{"id": "memorial", "name": "Камень памяти", "position": _iso(440, 230)},
+		{"id": "pilgrim", "name": "Старый паломник", "position": _iso(520, 260)},
+		{"id": "stall", "name": "Заброшенная лавка", "position": _iso(100, -200)}
 	]
 
 func _update_interaction_target() -> void:
@@ -786,6 +915,10 @@ func _interact() -> void:
 			message = "В очаге лежит слой серого пепла. Среди углей сохранилась детская деревянная фигурка."
 		"memorial":
 			message = "Имена на камне почти стёрты дождём. Одно место оставлено пустым — будто кого-то ещё ждут."
+		"pilgrim":
+			message = "Паломник: «Я пришёл сюда за именем, которого больше нет. Но камень всё ещё тёплый. Значит, кто-то помнит»."
+		"stall":
+			message = "Под истлевшей тканью лежит пустая мерная чаша и несколько засохших трав. Торговцы ушли, не забрав даже свои записи."
 	if quest_stage == 3 and point_id == "keeper":
 		message = "Эйра долго молчит. «Значит, память ещё жива. Теперь я могу оставить деревню». Впервые за много лет она гасит фонарь."
 		quest_stage = 4
@@ -846,6 +979,7 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	house.scale = Vector2.ONE * scale_factor
 	house.z_index = 0
 	add_child(house)
+	_add_rectangle_obstacle(house, Vector2(104, 38), Vector2(0, 9))
 	# A single illustrated sprite replaces the old blocky polygon placeholder.
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
@@ -868,6 +1002,7 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	chapel.scale = Vector2.ONE * scale_factor
 	chapel.z_index = 0
 	add_child(chapel)
+	_add_rectangle_obstacle(chapel, Vector2(122, 42), Vector2(0, 10))
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
 		Vector2(-150, 18), Vector2(0, -42), Vector2(170, 18),
@@ -911,6 +1046,7 @@ func _add_well(at: Vector2) -> void:
 	well.position = at
 	well.z_index = 0
 	add_child(well)
+	_add_circle_obstacle(well, 23.0)
 	_add_diamond(well, Vector2(0, 8), Vector2(42, 14), Color(0.003, 0.006, 0.006, 0.65))
 	var body := Polygon2D.new()
 	body.polygon = PackedVector2Array([
