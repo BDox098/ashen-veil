@@ -601,6 +601,27 @@ function cityUpdate(dt){
 
 }
 // Архитектура города разбита на независимые проходы рендера.
+function drawCityBuildingCorners(b){
+ // Угловые каменные пилястры — самостоятельные архитектурные элементы.
+ for(const px of [b.x+5,b.x+b.w-12]){
+  R(px,b.y+16,8,b.h-29,'#403039');R(px+1,b.y+18,2,b.h-33,'#b69a7c55');
+  for(let py=b.y+22;py<b.y+b.h-12;py+=26){R(px-2,py,12,4,'#9b806d');R(px-1,py,10,1,'#d0b18a66')}
+ }
+}
+function drawCityBuildingEntrance(b){
+ if(b.kind==='tavern')return;
+ R(b.doorX-13,b.doorY-24,26,34,'#1b1118');R(b.doorX-9,b.doorY-20,18,28,'#54302c');O(b.doorX+6,b.doorY-7,2,'#e0b552');
+ // Навес — отдельная кровля с несущими консолями, не часть дверного полотна.
+ const ay=b.y+b.h-16,ax=b.doorX;
+ g.beginPath();g.moveTo(ax-25,ay);g.lineTo(ax+25,ay);g.lineTo(ax+31,ay+10);g.lineTo(ax-31,ay+10);g.closePath();
+ const aw=g.createLinearGradient(0,ay,0,ay+10);aw.addColorStop(0,'#79606a');aw.addColorStop(1,'#30232f');g.fillStyle=aw;g.fill();
+ g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
+ R(ax-29,ay+8,58,4,'#241a25');R(ax-25,ay+3,50,2,'#b18a62');
+ for(const side of [-1,1]){
+  g.strokeStyle='#38282b';g.lineWidth=3;g.beginPath();g.moveTo(ax+side*20,ay+7);g.lineTo(ax+side*20,ay+17);g.lineTo(ax+side*13,ay+17);g.stroke();
+  O(ax+side*20,ay+7,2,'#c3a078');
+ }
+}
 function drawCityBuildingMass(){
  for(const b of cityBuildings){
    // Тень здания лежит на земле отдельным слоем, со смещением от стен.
@@ -632,11 +653,7 @@ function drawCityBuildingFacade(){
     R(wx-4,b.y+65,26,4,'#34252b');R(wx-2,b.y+66,22,2,'#b49a7b');
     glow(wx+9,b.y+49,25,'#ffc16a30');
    }
-   // Каменные угловые пилястры выступают из плоскости фасада.
-   for(const px of [b.x+5,b.x+b.w-12]){
-    R(px,b.y+16,8,b.h-29,'#403039');R(px+1,b.y+18,2,b.h-33,'#b69a7c55');
-    for(let py=b.y+22;py<b.y+b.h-12;py+=26){R(px-2,py,12,4,'#9b806d');R(px-1,py,10,1,'#d0b18a66')}
-   }
+   drawCityBuildingCorners(b);
 
  }
 }
@@ -654,19 +671,7 @@ function drawCityBuildingTrim(){
    R(b.doorX-17,b.doorY-27,34,4,'#211821');R(b.doorX-15,b.doorY-25,30,3,'#b18a58');
    if(b.kind!='cathedral'){R(b.x+b.w/2-18,b.y+8,36,13,'#241a23');R(b.x+b.w/2-15,b.y+10,30,8,'#9b7952');g.font='7px Georgia';g.textAlign='center';text(b.kind=='tavern'?'ВОРОН':b.kind=='forge'?'КУЗНЯ':b.kind=='shop'?'ТОВАРЫ':'ДОМ',b.x+b.w/2,b.y+17)}
    for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){glow(wx+9,b.y+51,22,'#e6a45a22');R(wx+3,b.y+38,12,2,'#b8a18a')}
-   if(b.kind!=='tavern'){
-    R(b.doorX-13,b.doorY-24,26,34,'#1b1118');R(b.doorX-9,b.doorY-20,18,28,'#54302c');O(b.doorX+6,b.doorY-7,2,'#e0b552');
-    // Отдельный дверной навес: кровля, передняя доска и две несущие консоли.
-    const ay=b.y+b.h-16,ax=b.doorX;
-    g.beginPath();g.moveTo(ax-25,ay);g.lineTo(ax+25,ay);g.lineTo(ax+31,ay+10);g.lineTo(ax-31,ay+10);g.closePath();
-    const aw=g.createLinearGradient(0,ay,0,ay+10);aw.addColorStop(0,'#79606a');aw.addColorStop(1,'#30232f');g.fillStyle=aw;g.fill();
-    g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
-    R(ax-29,ay+8,58,4,'#241a25');R(ax-25,ay+3,50,2,'#b18a62');
-    for(const side of [-1,1]){
-     g.strokeStyle='#38282b';g.lineWidth=3;g.beginPath();g.moveTo(ax+side*20,ay+7);g.lineTo(ax+side*20,ay+17);g.lineTo(ax+side*13,ay+17);g.stroke();
-     O(ax+side*20,ay+7,2,'#c3a078');
-    }
-   }
+   drawCityBuildingEntrance(b);
    R(b.x+8,b.y+6,b.w-16,3,'#c9a45c');
    if(b.kind=='cathedral'){R(b.x+b.w/2-5,b.y-36,10,26,'#30232d');R(b.x+b.w/2-2,b.y-43,4,22,'#c9a45c')}
   
