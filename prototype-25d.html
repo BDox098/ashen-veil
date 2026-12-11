@@ -103,6 +103,29 @@ function playerDraw(t){
  line([{x:-9,y:-20},{x:-7,y:-12}], '#b17a62',.8);
  ctx.restore();
 }
+
+const wisp={x:3.4,y:-1.8,vx:0,vy:0,phase:1.7,homeX:3.4,homeY:-1.8,targetX:3.4,targetY:-1.8,next:0};
+function updateWisp(dt,now){
+ const distance=Math.hypot(player.x-wisp.x,player.y-wisp.y);
+ if(distance<2.1){const a=Math.atan2(wisp.y-player.y,wisp.x-player.x);wisp.targetX=wisp.homeX+Math.cos(a)*2.8;wisp.targetY=wisp.homeY+Math.sin(a)*2.8;}
+ else if(now>wisp.next){wisp.targetX=wisp.homeX+Math.sin(now*.00031+wisp.phase)*1.5;wisp.targetY=wisp.homeY+Math.cos(now*.00024+wisp.phase)*1.15;wisp.next=now+1800;}
+ const dx=wisp.targetX-wisp.x,dy=wisp.targetY-wisp.y,k=1-Math.exp(-dt*1.35);
+ wisp.vx+=(dx*.55-wisp.vx)*k;wisp.vy+=(dy*.55-wisp.vy)*k;
+ wisp.x+=wisp.vx*dt;wisp.y+=wisp.vy*dt;
+}
+function drawWisp(now){
+ const p=worldToScreen(wisp.x,wisp.y,18+Math.sin(now*.002+wisp.phase)*4);
+ const pulse=.7+.3*Math.sin(now*.003+wisp.phase);
+ const glow=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,25);
+ glow.addColorStop(0,'rgba(177,211,183,'+(.22*pulse)+')');glow.addColorStop(1,'rgba(129,185,158,0)');
+ ctx.fillStyle=glow;ctx.fillRect(p.x-26,p.y-26,52,52);
+ ctx.save();ctx.globalAlpha=.72+.15*pulse;
+ ctx.beginPath();ctx.moveTo(p.x,p.y-12);ctx.bezierCurveTo(p.x+12,p.y-7,p.x+9,p.y+5,p.x+5,p.y+9);ctx.quadraticCurveTo(p.x,p.y+5,p.x-5,p.y+10);ctx.bezierCurveTo(p.x-12,p.y+3,p.x-10,p.y-7,p.x,p.y-12);
+ const body=ctx.createLinearGradient(p.x,p.y-12,p.x,p.y+11);body.addColorStop(0,'#d7e5c4');body.addColorStop(.55,'#8eb59a');body.addColorStop(1,'#557e70');ctx.fillStyle=body;ctx.fill();
+ ellipse(p.x-3,p.y-2,1.2,1.8,'#273b35');ellipse(p.x+3,p.y-2,1.2,1.8,'#273b35');
+ ctx.restore();
+}
+
 const solids=[{x:-5.3,y:-3.6,w:5.8,d:4.7}];
 const trees=[];for(let y=-10;y<17;y+=3.1){trees.push({x:-10.5+hash(y,1)*1.3,y,s:1+hash(y,3)*.35});trees.push({x:9.5+hash(y,7)*1.5,y:y+1,s:1+hash(y,8)*.4})}
 for(let i=0;i<24;i++)trees.push({x:(hash(i,31)>.5?1:-1)*(5.7+hash(i,4)*4),y:-9+hash(i,6)*26,s:.75+hash(i,8)*.55});
@@ -112,7 +135,7 @@ const speed=3.25;let tx=ax*speed,ty=ay*speed;const smoothing=1-Math.exp(-dt*13);
 let nx=player.x+player.dx*dt,ny=player.y+player.dy*dt;if(!blocked(nx,player.y))player.x=nx;else player.dx=0;if(!blocked(player.x,ny))player.y=ny;else player.dy=0;
 if(Math.abs(player.dx)+Math.abs(player.dy)>.2){player.walk+=dt*7;if(Math.abs(player.dx)>.1)player.face=player.dx>=0?1:-1}
 }
-function interact(){const b={x:-2.2,y:1.18};if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('За дверью тишина. На косяке вырезан старый знак.');else showToast('Ветер приносит запах сырой хвои. Дорога ведёт к заброшенному поселению.')}
+function interact(){const b={x:-2.2,y:1.18};if(Math.hypot(player.x-wisp.x,player.y-wisp.y)<2.5)showToast('Лесной огонёк тихо звенит и оставляет в воздухе искры.');else if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('За дверью тишина. На косяке вырезан старый знак.');else showToast('Ветер приносит запах сырой хвои. Дорога ведёт к заброшенному поселению.')}
 function showToast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
 document.querySelector('#act').addEventListener('click',interact);addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let pointer=null;
@@ -125,11 +148,11 @@ function render(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,
  // world props are depth sorted by their ground coordinate
  const items=trees.map(t=>({y:t.y,draw:()=>tree(t.x,t.y,t.s)}));
  for(let i=0;i<34;i++){let x=(hash(i,81)>.5?1:-1)*(4.2+hash(i,82)*6),y=-9+hash(i,83)*25;items.push({y,draw:()=>rock(x,y,.5+hash(i,84)*.7)})}
- items.push({y:1.1,draw:building});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());lantern(performance.now());atmosphere(performance.now());
+ items.push({y:1.1,draw:building});items.push({y:wisp.y,draw:()=>drawWisp(performance.now())});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());lantern(performance.now());atmosphere(performance.now());
  // vignette
  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(.55,'#00000000');v.addColorStop(1,'#090d0d99');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;move(dt);camera.x+=(player.x-camera.x)*(1-Math.exp(-dt*4.5));camera.y+=(player.y-camera.y)*(1-Math.exp(-dt*4.5));render();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;move(dt);updateWisp(dt,now);camera.x+=(player.x-camera.x)*(1-Math.exp(-dt*4.5));camera.y+=(player.y-camera.y)*(1-Math.exp(-dt*4.5));render();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
 </script>
