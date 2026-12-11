@@ -23,6 +23,8 @@ var mobile_hint: Label
 var touch_pad_script = preload("res://scripts/touch_pad.gd")
 var fog_layers: Array[Sprite2D] = []
 var brazier_lights: Array[PointLight2D] = []
+var ash_motes: Array[Sprite2D] = []
+var ash_drift: Array[Vector2] = []
 var atmosphere_clock := 0.0
 
 func _ready() -> void:
@@ -177,6 +179,33 @@ func _build_atmosphere() -> void:
 		fog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(fog)
 		fog_layers.append(fog)
+
+	# Sparse drifting ash gives the ruined settlement a little depth and motion.
+	var ash_rng := RandomNumberGenerator.new()
+	ash_rng.seed = 55109
+	var ash_texture := _make_ash_texture()
+	for i in range(32):
+		var mote := Sprite2D.new()
+		mote.texture = ash_texture
+		mote.position = _iso(ash_rng.randf_range(-900.0, 900.0), ash_rng.randf_range(-620.0, 620.0))
+		var mote_scale := ash_rng.randf_range(0.65, 1.35)
+		mote.scale = Vector2(mote_scale, mote_scale)
+		mote.modulate = Color("#d0c8ae", ash_rng.randf_range(0.16, 0.34))
+		mote.z_index = -62
+		mote.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(mote)
+		ash_motes.append(mote)
+		ash_drift.append(Vector2(ash_rng.randf_range(-3.0, 3.0), ash_rng.randf_range(-5.0, -1.0)))
+
+func _make_ash_texture() -> Texture2D:
+	var image := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	image.set_pixel(1, 0, Color(0.78, 0.75, 0.67, 0.42))
+	image.set_pixel(0, 1, Color(0.78, 0.75, 0.67, 0.68))
+	image.set_pixel(1, 1, Color(0.88, 0.84, 0.74, 0.92))
+	image.set_pixel(2, 1, Color(0.78, 0.75, 0.67, 0.48))
+	image.set_pixel(1, 2, Color(0.78, 0.75, 0.67, 0.36))
+	return ImageTexture.create_from_image(image)
 
 func _make_fog_texture() -> Texture2D:
 	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
@@ -560,6 +589,14 @@ func _process(delta: float) -> void:
 		var fog := fog_layers[i]
 		fog.position.x += sin(atmosphere_clock * 0.11 + float(i) * 1.7) * delta * 3.0
 		fog.position.y += cos(atmosphere_clock * 0.08 + float(i) * 1.3) * delta * 1.2
+	# Ash drifts slowly through the air; wrap it around the playable clearing.
+	for i in range(ash_motes.size()):
+		var mote := ash_motes[i]
+		mote.position += ash_drift[i] * delta
+		mote.modulate.a = 0.22 + sin(atmosphere_clock * 0.7 + float(i) * 1.9) * 0.08
+		if mote.position.y < -700.0:
+			mote.position.y = 700.0
+			mote.position.x = fposmod(mote.position.x + 180.0, 1500.0) - 750.0
 	# Braziers breathe gently; the light never pulses hard enough to distract from movement.
 	for i in range(brazier_lights.size()):
 		var light := brazier_lights[i]
