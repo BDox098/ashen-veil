@@ -118,6 +118,15 @@ const ART=[
  [half('........ ......ww ....wwww ...wwooo ...wooff ...wofnf ...woffo ...wwoff ..wwpwwg .wwppwwg .ff.pwgg ....pwwg ...ppwwg'),Array(3).fill(half('...pwwwg ..ppwwwg ..gggggg'))],
  [half('........ ........ .....fff ....ffff ....fnff ...offff ...ooooo .ffloooo fffllooo fflllloo ff.lllll ...lllll ...ddddd'),walk('d','l')],
  [half('........ ........ .....ggg ....qqqq ...qqqqq ...qqnqq ...qqqqq ....qqqq ...qhhhq ..q.hhhh ....hhhh ...hhhhh ...hhhhh'),Array(3).fill(half('..hhhhhh ..h.hh.h ........'))]];
+// Новый спрайт Альрика: стальной шлем, прорезь забрала, наплечники и герб
+ART[3]=[
+ half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. ..ahhaa. ..ahhaa. ..aadaa. ..aadd.. ...ddd..'),
+ [
+  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. .aahhaa. ..aahha. ..aadaa. ...add.. ..ddd...'),
+  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. ..hhhaa. ..ahhaa. ..ahhaa. ..ahhaa. ..aadaa. ..aadd.. ...ddd..'),
+  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. ...ahhaa. ..aahha. ..aadaa. ...add.. ..ddd...')
+ ]
+];
 const cache={};
 function art(k,f,white){
  const key=k+'_'+f+white;if(cache[key])return cache[key];
@@ -137,6 +146,8 @@ function cape(){
  const poly=(col,a)=>{g.fillStyle=col;g.beginPath();a.forEach(([x,y])=>g.lineTo(p.x+x,p.y+y));g.fill()};
  poly('#08060a',[[-8,-5],[8,-5],[8-face*3,10],[-face*t,13+w],[-8-face*4,10]]);
  poly('#7a1c2a',[[-7,-4],[7,-4],[7-face*3,9],[-face*t,11+w],[-7-face*4,9]]);
+ poly('#a33a42',[[-5,-2],[1,-2],[-1,8],[-face*(t-4),10+w],[-face*5,7]]);
+ R(p.x-2,p.y-5,4,3,'#d7b36a');R(p.x-1,p.y-4,2,1,'#fff0b0');
 }
 function eyes(){
  for(const f of foes){
@@ -312,7 +323,7 @@ function sword(){
  if(p.spin){a=aim+(.25-p.spin)/.25*6.3;x=p.x+Math.cos(a)*9;y=p.y+Math.sin(a)*9}
  g.save();g.translate(x,y);g.rotate(a);
  R(-5,-2,7,4,'#08060a');R(2,-6,4,12,'#08060a');R(5,-3,17,6,'#08060a');R(21,-2,3,4,'#08060a');
- R(-4,-1,6,2,'#6b4a2f');R(3,-5,2,10,'#d0a040');R(6,-2,15,4,'#c4c6cc');R(6,-2,15,1,'#ffffff');R(21,-1,2,2,'#e8eaf0');
+ R(-4,-1,6,2,'#6b4a2f');R(3,-5,2,10,'#d0a040');R(6,-2,15,4,'#9da9b8');R(6,-2,15,1,'#ffffff');R(8,0,10,1,'#e8eaf0');R(21,-1,2,2,'#fff4cf');
  g.restore();
 }
 function icon(k,x,y){
