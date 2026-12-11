@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="448" viewBox="0 0 512 448">
+<defs>
+ <linearGradient id="stone" x2="0.8" y2="1"><stop stop-color="#777064"/><stop offset=".48" stop-color="#494941"/><stop offset="1" stop-color="#252c29"/></linearGradient>
+ <linearGradient id="side" x2="1" y2="1"><stop stop-color="#55564e"/><stop offset="1" stop-color="#202724"/></linearGradient>
+ <linearGradient id="roof" x2=".2" y2="1"><stop stop-color="#62594c"/><stop offset=".5" stop-color="#393831"/><stop offset="1" stop-color="#1d2422"/></linearGradient>
+ <pattern id="blocks" width="58" height="35" patternUnits="userSpaceOnUse"><path d="M0 1H58M28 1V17M0 17H58M10 17V34" fill="none" stroke="#171e1c" stroke-width="3" opacity=".48"/></pattern>
+ <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<!-- pooled shadow -->
+<ellipse cx="258" cy="391" rx="208" ry="35" fill="#050807" opacity=".72" filter="url(#shadow)"/>
+<!-- rear wall and broken gable -->
+<path d="M91 195L239 91L411 179L408 354L98 359Z" fill="#303530" stroke="#171e1c" stroke-width="8"/>
+<path d="M91 195L239 91L239 329L98 359Z" fill="url(#stone)" stroke="#171e1c" stroke-width="7"/>
+<path d="M239 91L411 179L408 354L239 329Z" fill="url(#side)" stroke="#171e1c" stroke-width="7"/>
+<path d="M91 195L239 91L239 329L98 359Z" fill="url(#blocks)" opacity=".8"/>
+<path d="M239 91L411 179L408 354L239 329Z" fill="url(#blocks)" opacity=".62"/>
+<!-- rubble and cracks -->
+<path d="M105 211L128 205L139 220L126 235L104 230ZM146 179L166 168L176 185L159 198ZM363 196L390 209L386 227L361 217Z" fill="#777064" opacity=".45"/>
+<path d="M128 248L151 264L139 285L157 300M328 245L349 257L338 280L357 296M188 132L202 151L190 169" fill="none" stroke="#171d1b" stroke-width="5" opacity=".8"/>
+<!-- front doorway -->
+<path d="M190 351V273Q190 228 239 215Q288 228 288 273V351Z" fill="#101614" stroke="#817967" stroke-width="9"/>
+<path d="M203 350V278Q203 245 239 235Q275 245 275 278V350Z" fill="#080d0c"/>
+<path d="M214 350V279Q214 258 239 249" fill="none" stroke="#3b3932" stroke-width="6"/>
+<!-- broken window -->
+<path d="M326 247L356 260L356 303L326 291Z" fill="#0b1211" stroke="#817967" stroke-width="7"/>
+<path d="M341 253L341 297M326 269L356 282" stroke="#252d2a" stroke-width="5"/>
+<!-- roof mass -->
+<path d="M57 202L224 69L452 183L408 215L239 131L97 240Z" fill="#171d1b" stroke="#0c1211" stroke-width="9"/>
+<path d="M57 202L224 69L239 131L97 240Z" fill="url(#roof)" stroke="#171d1b" stroke-width="7"/>
+<path d="M224 69L452 183L408 215L239 131Z" fill="#4a463d" stroke="#171d1b" stroke-width="7"/>
+<!-- slate seams -->
+<path d="M91 198L224 96M111 213L239 111M142 220L239 144M265 91L430 176M248 111L411 196M286 130L394 209" stroke="#827765" stroke-width="5" opacity=".38"/>
+<path d="M170 112L198 91L211 105L181 129ZM298 105L325 119L312 137L284 122ZM352 148L378 160L364 178L337 164Z" fill="#252a26"/>
+<!-- collapsed roof hole -->
+<path d="M208 86L235 68L273 86L300 108L278 125L248 108L229 125L207 112Z" fill="#080d0c"/>
+<path d="M206 83L222 62L240 76L230 106M266 84L293 96L310 122" fill="none" stroke="#8a7960" stroke-width="8"/>
+<!-- exposed rafters -->
+<path d="M77 211L120 244M104 188L151 224M392 151L365 191M420 165L392 205" stroke="#302a23" stroke-width="12"/>
+<!-- broken masonry at foot -->
+<g fill="#686357" stroke="#242b27" stroke-width="5">
+ <path d="M75 354L101 338L126 354L117 377L84 381Z"/>
+ <path d="M139 365L161 347L186 362L179 387L145 391Z"/>
+ <path d="M310 359L337 342L361 358L354 383L318 386Z"/>
+ <path d="M379 348L402 334L429 349L418 374L388 377Z"/>
+</g>
+<path d="M95 389L414 389" stroke="#111715" stroke-width="9" opacity=".9"/>
+<!-- cold moss and stains -->
+<path d="M103 300Q122 281 140 294L135 330L109 340ZM365 311Q385 293 401 309L397 340L371 348Z" fill="#343f35" opacity=".8"/>
+<path d="M112 318L126 306M374 326L391 312" stroke="#66705a" stroke-width="5" opacity=".5"/>
+</svg>
