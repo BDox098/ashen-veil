@@ -245,8 +245,34 @@ function releaseJoy(){active=false;joy={x:0,z:0};nub.style.transform='translate(
 stick.addEventListener('pointerup',releaseJoy);stick.addEventListener('pointercancel',releaseJoy);
 function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),raw=Math.hypot(dx,dy),len=Math.min(38,raw),a=Math.atan2(dy,dx),mag=raw<5?0:len/38;joy.x=Math.cos(a)*mag;joy.z=Math.sin(a)*mag;nub.style.transform='translate('+joy.x*38+'px,'+joy.z*38+'px)'}
 // Third-person camera yaw follows the knight automatically; no manual look control.
-let cameraYaw=0;
-let cameraDistance=6.76;
+// Third-person RPG camera: independent orbit, gentle zoom and collision-aware follow.
+let cameraYaw=0,cameraYawTarget=0;
+let cameraPitch=.32,cameraPitchTarget=.32;
+let cameraDistance=6.35,cameraZoomTarget=6.35;
+let lookPointer=null,lastLookX=0,lastLookY=0,pinchStart=0,pinchZoomStart=6.35;
+const activePointers=new Map();
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#stick,#enter,#hud'))return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(activePointers.size===1){lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;canvas.setPointerCapture(e.pointerId);}
+ else if(activePointers.size===2){const p=[...activePointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchZoomStart=cameraZoomTarget;lookPointer=null;}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(activePointers.size===2){const p=[...activePointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinchStart>0)cameraZoomTarget=THREE.MathUtils.clamp(pinchZoomStart*pinchStart/Math.max(1,d),4.2,8.8);return;}
+ if(lookPointer!==e.pointerId)return;
+ const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;
+ cameraYawTarget-=dx*.006;cameraPitchTarget=THREE.MathUtils.clamp(cameraPitchTarget+dy*.004,.12,.68);
+});
+function endCameraPointer(e){
+ activePointers.delete(e.pointerId);if(lookPointer===e.pointerId)lookPointer=null;
+ if(activePointers.size<2)pinchStart=0;
+ if(activePointers.size===1){const [id,p]=[...activePointers.entries()][0];lookPointer=id;lastLookX=p.x;lastLookY=p.y;}
+}
+canvas.addEventListener('pointerup',endCameraPointer);canvas.addEventListener('pointercancel',endCameraPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();cameraZoomTarget=THREE.MathUtils.clamp(cameraZoomTarget+Math.sign(e.deltaY)*.45,4.2,8.8);},{passive:false});
 const cameraBoomDirection=new THREE.Vector3();
 const desiredCameraPosition=new THREE.Vector3();
 function cameraObstructionDistance(origin,direction,length){
@@ -315,28 +341,25 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
    cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
    hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
-   // Third-person orbit with collision-aware camera boom.
-   const targetYaw=hero.rotation.y-Math.PI;
-   let yawDelta=targetYaw-cameraYaw;
+   // Smooth independent orbit; character facing never yanks the camera around.
+   let yawDelta=cameraYawTarget-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
-   cameraYaw+=yawDelta*(1-Math.exp(-1.95*dt));
+   cameraYaw+=yawDelta*(1-Math.exp(-9.0*dt));
+   cameraPitch+=(cameraPitchTarget-cameraPitch)*(1-Math.exp(-9.0*dt));
+   cameraZoomTarget=THREE.MathUtils.clamp(cameraZoomTarget,4.2,8.8);
    const target=new THREE.Vector3(hero.position.x,1.32,hero.position.z);
-   const distance=6.35, cameraHeight=3.65;
-   desiredCameraPosition.set(
-     hero.position.x+Math.sin(cameraYaw)*distance,
-     cameraHeight,
-     hero.position.z+Math.cos(cameraYaw)*distance
-   );
+   const horizontalDistance=cameraZoomTarget*Math.cos(cameraPitch);
+   desiredCameraPosition.set(hero.position.x+Math.sin(cameraYaw)*horizontalDistance,target.y+Math.sin(cameraPitch)*cameraZoomTarget,hero.position.z+Math.cos(cameraYaw)*horizontalDistance);
    cameraBoomDirection.copy(desiredCameraPosition).sub(target);
    const boomLength=cameraBoomDirection.length();
    cameraBoomDirection.normalize();
    const obstructionDistance=cameraObstructionDistance(target,cameraBoomDirection,boomLength);
    const safeDistance=Math.max(1.0,Math.min(boomLength,obstructionDistance-.32));
-   const response=safeDistance<cameraDistance?10:2.8;
+   const response=safeDistance<cameraDistance?15:2.2;
    cameraDistance+=(safeDistance-cameraDistance)*(1-Math.exp(-response*dt));
-   smoothedCameraTarget.lerp(target,1-Math.exp(-7.0*dt));
+   smoothedCameraTarget.lerp(target,1-Math.exp(-11.0*dt));
    smoothedCameraPosition.copy(target).addScaledVector(cameraBoomDirection,cameraDistance);
-   camera.position.lerp(smoothedCameraPosition,1-Math.exp(-6.0*dt));
+   camera.position.lerp(smoothedCameraPosition,1-Math.exp(-9.0*dt));
    camera.lookAt(smoothedCameraTarget);
    renderer.render(scene,camera);
  }
