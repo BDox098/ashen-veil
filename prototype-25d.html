@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ASHEN VEIL — 2.5D World Prototype</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17191a;color:#e8dfd0;font:14px Georgia,serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:12px;left:12px;padding:10px 13px;border:1px solid #75634d;background:linear-gradient(135deg,#171817eF,#25211ddd);border-radius:8px;line-height:1.45;pointer-events:none;box-shadow:0 5px 22px #0007}#hud b{color:#d7b889;letter-spacing:.08em}#sub{font-size:12px;color:#b9ad9c}
+#stick{position:absolute;left:20px;bottom:22px;width:116px;height:116px;border:1px solid #c9b39177;border-radius:50%;background:#c9b39120;touch-action:none}#nub{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:#c9b39188;border:1px solid #e8d5b6aa;box-shadow:0 3px 12px #0007}
+#act{position:absolute;right:22px;bottom:30px;width:76px;height:76px;border-radius:50%;border:1px solid #d5b37d;background:#3c3025dd;color:#f1dfbf;font:bold 13px Georgia;touch-action:manipulation}
+#toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 14px;border:1px solid #806d52;background:#191714eF;border-radius:6px;color:#e6d3b1;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+@media(min-width:850px){#stick,#act{opacity:.55}#hud{max-width:380px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><b>ASHEN VEIL · THE OLD ROAD</b><br><span id="sub">2.5D · исследовательский прототип<br>Джойстик / WASD — движение · E — взаимодействие</span></div>
+<div id="stick"><div id="nub"></div></div><button id="act">ОСМОТР</button><div id="toast"></div>
+<script>
+(()=>{
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const TW=76,TH=38,OX=0,OY=0;
+const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
+const camera={x:0,y:0};
+const player={x:0,y:5.6,dx:0,dy:0,face:1,walk:0};
+let keys={},joy={x:0,y:0,active:false},last=performance.now(),toastTimer=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=(x,y)=>{let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+function worldToScreen(x,y,z=0){const p=iso(x-camera.x,y-camera.y);return{x:W/2+p.x,y:H*.48+p.y-z}}
+function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+function line(points,color,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
+function roundedRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function groundTile(x,y){const p=worldToScreen(x,y),q=worldToScreen(x+1,y),r=worldToScreen(x+1,y+1),s=worldToScreen(x,y+1);let n=hash(x,y);let c=n>.72?'#4b4a3e':n>.35?'#45463b':'#41443a';poly([p,q,r,s],c);if(n>.86){ellipse(p.x+(q.x-p.x)*.5,p.y+5,2,1,'#71634b')}}
+function pathTile(x,y){const p=worldToScreen(x,y),q=worldToScreen(x+1,y),r=worldToScreen(x+1,y+1),s=worldToScreen(x,y+1);poly([p,q,r,s],hash(x,y)>.5?'#5a5143':'#534a3e');for(let i=0;i<2;i++){let f=hash(x+i*7,y+i*9);ellipse(p.x+(r.x-p.x)*f,p.y+(r.y-p.y)*f,1.8,1,'#81705a')}}
+function tree(x,y,scale=1){const p=worldToScreen(x,y),h=52*scale;ellipse(p.x,p.y+3,17*scale,7*scale,'#25292388'); // trunk
+poly([{x:p.x-4*scale,y:p.y-2},{x:p.x+4*scale,y:p.y-2},{x:p.x+3*scale,y:p.y-h*.55},{x:p.x-2*scale,y:p.y-h*.55}],'#49352a');
+for(let i=0;i<3;i++){let yy=p.y-h*(.42+i*.2),rad=(21-i*4)*scale;poly([{x:p.x,y:yy-h*.75},{x:p.x-rad,y:yy+8*scale},{x:p.x+rad,y:yy+8*scale}],['#243a32','#2c4538','#38503e'][i]);}
+ellipse(p.x-5*scale,p.y-h*.65,5*scale,12*scale,'#48604a55')}
+function rock(x,y,s=1){const p=worldToScreen(x,y);ellipse(p.x,p.y+2,12*s,5*s,'#25272288');poly([{x:p.x-10*s,y:p.y},{x:p.x-7*s,y:p.y-9*s},{x:p.x+2*s,y:p.y-13*s},{x:p.x+11*s,y:p.y-6*s},{x:p.x+9*s,y:p.y+1}], '#686257','#383a34',1);line([{x:p.x-5*s,y:p.y-7*s},{x:p.x+1*s,y:p.y-10*s}], '#898174',1)}
+function building(){const x=-5.3,y=-3.6,w=5.8,d=4.7,h=2.7;const A=worldToScreen(x,y),B=worldToScreen(x+w,y),C=worldToScreen(x+w,y+d),D=worldToScreen(x,y+d);const lift=(p,z)=>({x:p.x,y:p.y-z});
+ // shadow and two visible walls
+ poly([A,B,C,D].map(p=>({x:p.x,y:p.y+8})), '#1e211e99');
+ poly([D,C,lift(C,h*TH),lift(D,h*TH)],'#685747','#332c27',1.5);
+ poly([B,C,lift(C,h*TH),lift(B,h*TH)],'#4c4037','#2d2925',1.5);
+ // timber bands
+ for(let k=1;k<4;k++){let z=h*TH*k/4;line([lift(D,z),lift(C,z)],'#92795d',2);line([lift(B,z),lift(C,z)],'#6e5948',2)}
+ // roof gables, dark roof planes
+ const ridge=worldToScreen(x+w/2,y-.25);
+ const ridge2=worldToScreen(x+w/2,y+d+.25);
+ const topA=lift(A,h*TH),topB=lift(B,h*TH),topC=lift(C,h*TH),topD=lift(D,h*TH);
+ poly([topA,topB,ridge], '#34343a','#1d2022',2);
+ poly([topD,topC,ridge2], '#292d31','#171a1d',2);
+ // roof front-facing slopes
+ poly([ridge,topB,topC,ridge2], '#39383c','#1d2022',1.5);
+ line([ridge,ridge2],'#77665a',3);
+ // gable decorative timber
+ line([topA,ridge,topB],'#8a7258',2);
+ // door on front wall
+ const doorBase=worldToScreen(x+w*.53,y+d),doorTop={x:doorBase.x,y:doorBase.y-48};
+ roundedRect(doorBase.x-12,doorTop.y,24,48,3,'#30231d');line([{x:doorBase.x-14,y:doorTop.y},{x:doorBase.x+14,y:doorTop.y}], '#b18c5e',2);ellipse(doorBase.x+7,doorTop.y+27,1.8,1.8,'#d7b77d');
+ // warm window on side
+ const win=worldToScreen(x+w,y+d*.46);roundedRect(win.x-17,win.y-59,12,24,2,'#242a2a');roundedRect(win.x-14,win.y-56,6,18,1,'#b17d48');line([{x:win.x-11,y:win.y-56},{x:win.x-11,y:win.y-38}], '#352c26',1);
+ // porch canopy
+ const porch=worldToScreen(x+w*.53,y+d+.1);poly([{x:porch.x-27,y:porch.y-45},{x:porch.x+27,y:porch.y-45},{x:porch.x+35,y:porch.y-36},{x:porch.x-20,y:porch.y-36}], '#29282a','#17191a',1);
+}
+function playerDraw(t){const p=worldToScreen(player.x,player.y);const moving=Math.hypot(player.dx,player.dy)>.12;const step=moving?Math.sin(player.walk*10)*3:0;ellipse(p.x,p.y+3,13,5,'#171a18aa');
+ // boots and legs
+ line([{x:p.x-4,y:p.y-2},{x:p.x-5+step,y:p.y-12},{x:p.x-3+step,y:p.y-20}], '#29282a',4);
+ line([{x:p.x+4,y:p.y-2},{x:p.x+5-step,y:p.y-12},{x:p.x+3-step,y:p.y-20}], '#29282a',4);
+ // cloak silhouette
+ poly([{x:p.x-9,y:p.y-39},{x:p.x+9,y:p.y-39},{x:p.x+12,y:p.y-9},{x:p.x+5,y:p.y-4},{x:p.x-10,y:p.y-7},{x:p.x-13,y:p.y-13}], '#633d3b','#2d2525',1);
+ line([{x:p.x-8,y:p.y-32},{x:p.x-12-step*.4,y:p.y-17}], '#8a5a50',3);
+ // torso, shoulder and head
+ roundedRect(p.x-8,p.y-43,16,19,4,'#393b3b');ellipse(p.x,p.y-51,7,8,'#b59a79');poly([{x:p.x-8,y:p.y-55},{x:p.x,y:p.y-65},{x:p.x+8,y:p.y-55}], '#302c2a');
+ // sword
+ let sx=p.x+(player.face>=0?12:-12);line([{x:sx,y:p.y-25},{x:sx+(player.face>=0?8:-8),y:p.y-47}], '#c6c1b2',2);line([{x:sx-4,y:p.y-27},{x:sx+4,y:p.y-29}], '#9c8058',2);
+}
+const solids=[{x:-5.3,y:-3.6,w:5.8,d:4.7}];
+const trees=[];for(let y=-10;y<17;y+=3.1){trees.push({x:-10.5+hash(y,1)*1.3,y,s:1+hash(y,3)*.35});trees.push({x:9.5+hash(y,7)*1.5,y:y+1,s:1+hash(y,8)*.4})}
+for(let i=0;i<24;i++)trees.push({x:(hash(i,31)>.5?1:-1)*(5.7+hash(i,4)*4),y:-9+hash(i,6)*26,s:.75+hash(i,8)*.55});
+function blocked(x,y){for(const b of solids){if(x>b.x-.5&&x<b.x+b.w+.5&&y>b.y-.4&&y<b.y+b.d+.35)return true}for(const tr of trees){if(Math.hypot(x-tr.x,y-tr.y)<.58*tr.s)return true}return false}
+function move(dt){let ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;let ay=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;let len=Math.hypot(ax,ay);if(len>1){ax/=len;ay/=len}
+const speed=3.25;let tx=ax*speed,ty=ay*speed;const smoothing=1-Math.exp(-dt*13);player.dx+=(tx-player.dx)*smoothing;player.dy+=(ty-player.dy)*smoothing;
+let nx=player.x+player.dx*dt,ny=player.y+player.dy*dt;if(!blocked(nx,player.y))player.x=nx;else player.dx=0;if(!blocked(player.x,ny))player.y=ny;else player.dy=0;
+if(Math.abs(player.dx)+Math.abs(player.dy)>.2){player.walk+=dt*7;if(Math.abs(player.dx)>.1)player.face=player.dx>=0?1:-1}
+}
+function interact(){const b={x:-2.4,y:1.2};if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('Старая дверь заперта. Здесь начинается путь в поселение.');else showToast('Ветер шевелит кроны. Дорога уходит на север.')}
+function showToast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
+document.querySelector('#act').addEventListener('click',interact);addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let pointer=null;
+function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),max=39;if(m>max){dx*=max/m;dy*=max/m}joy.x=dx/max;joy.y=dy/max;nub.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);joy.active=true;joyMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joyMove(e)});function joyEnd(e){if(e.pointerId!==pointer)return;pointer=null;joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+function render(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#20272a');sky.addColorStop(.58,'#30332e');sky.addColorStop(1,'#171b19');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // ambient horizon haze
+ const haze=ctx.createRadialGradient(W*.5,H*.32,10,W*.5,H*.32,H*.75);haze.addColorStop(0,'#8a806222');haze.addColorStop(1,'#171b1900');ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
+ for(let y=-14;y<23;y++)for(let x=-16;x<17;x++){groundTile(x,y);if(Math.abs(x)<1.4&&y>-10&&y<20)pathTile(x,y)}
+ // world props are depth sorted by their ground coordinate
+ const items=trees.map(t=>({y:t.y,draw:()=>tree(t.x,t.y,t.s)}));
+ for(let i=0;i<34;i++){let x=(hash(i,81)>.5?1:-1)*(4.2+hash(i,82)*6),y=-9+hash(i,83)*25;items.push({y,draw:()=>rock(x,y,.5+hash(i,84)*.7)})}
+ items.push({y:1.1,draw:building});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());
+ // vignette
+ const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(.55,'#00000000');v.addColorStop(1,'#090d0d99');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;move(dt);camera.x+=(player.x-camera.x)*(1-Math.exp(-dt*4.5));camera.y+=(player.y-camera.y)*(1-Math.exp(-dt*4.5));render();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
