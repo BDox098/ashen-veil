@@ -175,9 +175,9 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	tree.z_index = 0
 	add_child(tree)
 	var sprite := Sprite2D.new()
-	sprite.texture = _atlas_region(0)
-	sprite.position = Vector2(0, -48)
-	sprite.scale = Vector2.ONE * (3.3 * scale_factor)
+	sprite.texture = preload("res://art/dead_tree.svg")
+	sprite.position = Vector2(0, -96)
+	sprite.scale = Vector2.ONE * (0.46 * scale_factor)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
@@ -198,9 +198,9 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	grave.scale = Vector2.ONE * scale_factor
 	add_child(grave)
 	var sprite := Sprite2D.new()
-	sprite.texture = _atlas_region(3)
-	sprite.position = Vector2(0, -27)
-	sprite.scale = Vector2.ONE * 2.0
+	sprite.texture = preload("res://art/old_gravestone.svg")
+	sprite.position = Vector2(0, -50)
+	sprite.scale = Vector2.ONE * 0.5
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grave.add_child(sprite)
 
@@ -264,9 +264,9 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	shadow.color = Color(0.005, 0.008, 0.007, 0.62)
 	house.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = _atlas_region(2)
-	sprite.position = Vector2(0, -43)
-	sprite.scale = Vector2.ONE * 4.0
+	sprite.texture = preload("res://art/ruined_house.svg")
+	sprite.position = Vector2(0, -96)
+	sprite.scale = Vector2.ONE * 0.43
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	house.add_child(sprite)
 
@@ -285,9 +285,9 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	shadow.color = Color(0.003, 0.006, 0.006, 0.68)
 	chapel.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = _atlas_region(1)
-	sprite.position = Vector2(0, -48)
-	sprite.scale = Vector2.ONE * 4.8
+	sprite.texture = preload("res://art/ruined_chapel.svg")
+	sprite.position = Vector2(0, -104)
+	sprite.scale = Vector2.ONE * 0.40
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	chapel.add_child(sprite)
 
