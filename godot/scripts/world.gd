@@ -414,7 +414,7 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	chapel.add_child(sprite)
 
 func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mirrored: bool = false) -> void:
-	# CC0 isometric ruin by nicubunu (OpenGameArt); kept as original SVG.
+	# Original CC0 ruin illustration; use the actual ruin texture, not a terrain-atlas tile.
 	var ruin := Node2D.new()
 	ruin.position = at
 	ruin.rotation_degrees = angle
@@ -428,10 +428,11 @@ func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mi
 	shadow.color = Color(0.002, 0.004, 0.004, 0.62)
 	ruin.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = _atlas_region(1)
-	sprite.position = Vector2(0, -38)
-	sprite.scale = Vector2(-scale_factor * 1.8 if mirrored else scale_factor * 1.8, scale_factor * 1.8)
-	sprite.modulate = Color("#969b8d")
+	sprite.texture = preload("res://art/imported_ruins_cc0.svg")
+	sprite.position = Vector2(0, -54)
+	var ruin_scale := scale_factor * 0.60
+	sprite.scale = Vector2(-ruin_scale if mirrored else ruin_scale, ruin_scale)
+	sprite.modulate = Color("#a5a394")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ruin.add_child(sprite)
 
