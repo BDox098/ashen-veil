@@ -118,15 +118,6 @@ const ART=[
  [half('........ ......ww ....wwww ...wwooo ...wooff ...wofnf ...woffo ...wwoff ..wwpwwg .wwppwwg .ff.pwgg ....pwwg ...ppwwg'),Array(3).fill(half('...pwwwg ..ppwwwg ..gggggg'))],
  [half('........ ........ .....fff ....ffff ....fnff ...offff ...ooooo .ffloooo fffllooo fflllloo ff.lllll ...lllll ...ddddd'),walk('d','l')],
  [half('........ ........ .....ggg ....qqqq ...qqqqq ...qqnqq ...qqqqq ....qqqq ...qhhhq ..q.hhhh ....hhhh ...hhhhh ...hhhhh'),Array(3).fill(half('..hhhhhh ..h.hh.h ........'))]];
-// Новый спрайт Альрика: стальной шлем, прорезь забрала, наплечники и герб
-ART[3]=[
- half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. ..ahhaa. ..ahhaa. ..aadaa. ..aadd.. ...ddd..'),
- [
-  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. .aahhaa. ..aahha. ..aadaa. ...add.. ..ddd...'),
-  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. ..hhhaa. ..ahhaa. ..ahhaa. ..ahhaa. ..aadaa. ..aadd.. ...ddd..'),
-  half('...ggg.. ..gggg.. ..aaaa.. ..aqaa.. ..aaaa.. .bbaaaa. .bhhhaa. ..ahhaa. ...ahhaa. ..aahha. ..aadaa. ...add.. ..ddd...')
- ]
-];
 const cache={};
 function art(k,f,white){
  const key=k+'_'+f+white;if(cache[key])return cache[key];
@@ -146,8 +137,6 @@ function cape(){
  const poly=(col,a)=>{g.fillStyle=col;g.beginPath();a.forEach(([x,y])=>g.lineTo(p.x+x,p.y+y));g.fill()};
  poly('#08060a',[[-8,-5],[8,-5],[8-face*3,10],[-face*t,13+w],[-8-face*4,10]]);
  poly('#7a1c2a',[[-7,-4],[7,-4],[7-face*3,9],[-face*t,11+w],[-7-face*4,9]]);
- poly('#a33a42',[[-5,-2],[1,-2],[-1,8],[-face*(t-4),10+w],[-face*5,7]]);
- R(p.x-2,p.y-5,4,3,'#d7b36a');R(p.x-1,p.y-4,2,1,'#fff0b0');
 }
 function eyes(){
  for(const f of foes){
