@@ -54,7 +54,9 @@ func _ready() -> void:
 	_build_forest()
 	_build_graveyard()
 	_build_village()
+	_build_branch_paths()
 	_build_village_square()
+	_build_landmarks()
 	_build_npc()
 	_register_location_interactions()
 	_build_rubble()
@@ -478,6 +480,98 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grave.add_child(sprite)
 
+func _build_branch_paths() -> void:
+	_add_stone_trail(Vector2(-180, -150), Vector2(-760, -560), 26, 18.0, 4101)
+	_add_stone_trail(Vector2(160, -70), Vector2(-460, 40), 20, 15.0, 4102)
+
+func _add_stone_trail(start: Vector2, finish: Vector2, count: int, width: float, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var left_edge := PackedVector2Array()
+	var right_edge := PackedVector2Array()
+	for i in range(count + 1):
+		var t := float(i) / float(count)
+		var logical := start.lerp(finish, t)
+		var center := _iso(logical.x, logical.y)
+		var before := _iso(lerpf(start.x, finish.x, maxf(0.0, t - 0.02)), lerpf(start.y, finish.y, maxf(0.0, t - 0.02)))
+		var after := _iso(lerpf(start.x, finish.x, minf(1.0, t + 0.02)), lerpf(start.y, finish.y, minf(1.0, t + 0.02)))
+		var normal := Vector2(-(after - before).normalized().y, (after - before).normalized().x)
+		var half_width := width + rng.randf_range(-2.0, 2.0)
+		left_edge.append(center + normal * half_width)
+		right_edge.append(center - normal * half_width)
+		var stone := Node2D.new()
+		stone.position = center + normal * rng.randf_range(-5.0, 5.0)
+		stone.z_index = -1
+		add_child(stone)
+		var stone_size := Vector2(rng.randf_range(8.0, 14.0), rng.randf_range(3.0, 6.0))
+		_add_diamond(stone, Vector2(1, 2), stone_size + Vector2(2, 1), Color("#1d2421"))
+		_add_diamond(stone, Vector2.ZERO, stone_size, Color("#484940") if i % 3 else Color("#555247"))
+	var underlay := Polygon2D.new()
+	var outline := left_edge.duplicate()
+	for i in range(right_edge.size() - 1, -1, -1):
+		outline.append(right_edge[i])
+	underlay.polygon = outline
+	underlay.color = Color("#2c322e")
+	underlay.z_index = -98
+	add_child(underlay)
+	underlay.move_to_front()
+	underlay.z_index = -98
+
+func _build_landmarks() -> void:
+	# A carved memorial gives the square a clear focal point.
+	var memorial := Node2D.new()
+	memorial.position = _iso(440, 230)
+	memorial.z_index = 0
+	add_child(memorial)
+	_add_diamond(memorial, Vector2(0, 7), Vector2(28, 10), Color(0.0, 0.0, 0.0, 0.55))
+	var plinth := Polygon2D.new()
+	plinth.polygon = PackedVector2Array([
+		Vector2(-19, 0), Vector2(-15, -12), Vector2(15, -12),
+		Vector2(19, 0), Vector2(14, 8), Vector2(-14, 8)
+	])
+	plinth.color = Color("#4b4a40")
+	memorial.add_child(plinth)
+	var stone := Polygon2D.new()
+	stone.position = Vector2(0, -26)
+	stone.polygon = PackedVector2Array([
+		Vector2(-12, 12), Vector2(-10, -14), Vector2(-4, -22),
+		Vector2(7, -21), Vector2(12, -12), Vector2(10, 12)
+	])
+	stone.color = Color("#777263")
+	memorial.add_child(stone)
+	var inscription := Line2D.new()
+	inscription.points = PackedVector2Array([Vector2(-5, -31), Vector2(4, -31), Vector2(0, -24)])
+	inscription.width = 1.5
+	inscription.default_color = Color("#282d29")
+	memorial.add_child(inscription)
+
+	# The leaning sign marks the only safe road through the forest.
+	var sign := Node2D.new()
+	sign.position = _iso(760, 260)
+	sign.rotation_degrees = -4.0
+	sign.z_index = 0
+	add_child(sign)
+	var post := Polygon2D.new()
+	post.polygon = PackedVector2Array([
+		Vector2(-3, 0), Vector2(-2, -60), Vector2(3, -62), Vector2(4, 0)
+	])
+	post.color = Color("#40372e")
+	sign.add_child(post)
+	var board := Polygon2D.new()
+	board.position = Vector2(0, -46)
+	board.polygon = PackedVector2Array([
+		Vector2(-27, -10), Vector2(25, -10), Vector2(29, 1),
+		Vector2(23, 12), Vector2(-28, 10), Vector2(-31, 0)
+	])
+	board.color = Color("#5b4938")
+	sign.add_child(board)
+	var sign_text := Label.new()
+	sign_text.text = "ПРИСТАНЬ"
+	sign_text.position = Vector2(-25, -53)
+	sign_text.add_theme_font_size_override("font_size", 5)
+	sign_text.add_theme_color_override("font_color", Color("#d0c3a8"))
+	sign.add_child(sign_text)
+
 func _build_village_square() -> void:
 	# A broken paved court ties the chapel, well and surviving houses into one place.
 	var plaza := Polygon2D.new()
@@ -522,7 +616,7 @@ func _build_village_square() -> void:
 func _build_npc() -> void:
 	# The village keeper is an environmental character, not a combat actor.
 	var npc := Node2D.new()
-	npc.position = _iso(-165, -145)
+	npc.position = _iso(-20, -60)
 	npc.z_index = 0
 	add_child(npc)
 	var shadow := Polygon2D.new()
@@ -595,7 +689,7 @@ func _build_npc() -> void:
 
 func _register_location_interactions() -> void:
 	interactables = [
-		{"id": "keeper", "name": "Смотрительница Эйра", "position": _iso(-165, -145)},
+		{"id": "keeper", "name": "Смотрительница Эйра", "position": _iso(-20, -60)},
 		{"id": "well", "name": "Старый колодец", "position": _iso(-90, -180)},
 		{"id": "chapel", "name": "Разрушенная часовня", "position": _iso(-760, -560)},
 		{"id": "house", "name": "Пепелище у дома", "position": _iso(280, -110)},
