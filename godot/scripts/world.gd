@@ -563,6 +563,29 @@ func _build_npc() -> void:
 	])
 	shawl.color = Color("#75644e")
 	npc.add_child(shawl)
+	var lantern := Polygon2D.new()
+	lantern.position = Vector2(12, -20)
+	lantern.polygon = PackedVector2Array([
+		Vector2(-4, -7), Vector2(4, -7), Vector2(5, 5),
+		Vector2(-5, 5)
+	])
+	lantern.color = Color("#9a7950")
+	npc.add_child(lantern)
+	var lantern_glass := Polygon2D.new()
+	lantern_glass.position = Vector2(12, -20)
+	lantern_glass.polygon = PackedVector2Array([
+		Vector2(-2, -4), Vector2(2, -4), Vector2(2, 3), Vector2(-2, 3)
+	])
+	lantern_glass.color = Color("#c18b4e")
+	npc.add_child(lantern_glass)
+	var lantern_light := PointLight2D.new()
+	lantern_light.position = Vector2(12, -22)
+	lantern_light.color = Color("#c18b62")
+	lantern_light.energy = 0.24
+	lantern_light.texture = _make_light_texture()
+	lantern_light.texture_scale = 0.65
+	npc.add_child(lantern_light)
+	brazier_lights.append(lantern_light)
 	var name_label := Label.new()
 	name_label.text = "ЭЙРА"
 	name_label.position = Vector2(-20, -62)
@@ -599,6 +622,7 @@ func _interact() -> void:
 		return
 	var point_id: String = nearby_interactable["id"]
 	var message := ""
+	var dialogue_panel_node := get_tree().get_first_node_in_group("dialogue_panel")
 	match point_id:
 		"keeper":
 			if quest_stage == 0:
@@ -631,6 +655,8 @@ func _interact() -> void:
 		objective_label.text = "ЗАДАНИЕ ВЫПОЛНЕНО  •  Пепел и память"
 	dialogue_label.text = message
 	dialogue_label.visible = true
+	if dialogue_panel_node:
+		dialogue_panel_node.visible = true
 
 func _build_rubble() -> void:
 	# Small, irregular debris clusters break up the empty ground around ruined structures.
@@ -861,9 +887,26 @@ func _build_ui() -> void:
 	objective_label.add_theme_font_size_override("font_size", 7)
 	layer.add_child(objective_label)
 
+	var dialogue_panel := Panel.new()
+	dialogue_panel.position = Vector2(10, 45)
+	dialogue_panel.size = Vector2(338, 64)
+	var dialogue_style := StyleBoxFlat.new()
+	dialogue_style.bg_color = Color(0.035, 0.045, 0.043, 0.91)
+	dialogue_style.border_color = Color("#706958")
+	dialogue_style.set_border_width_all(1)
+	dialogue_style.set_corner_radius_all(2)
+	dialogue_style.content_margin_left = 7
+	dialogue_style.content_margin_right = 7
+	dialogue_style.content_margin_top = 5
+	dialogue_style.content_margin_bottom = 5
+	dialogue_panel.add_theme_stylebox_override("panel", dialogue_style)
+	dialogue_panel.visible = false
+	dialogue_panel.add_to_group("dialogue_panel")
+	layer.add_child(dialogue_panel)
+
 	dialogue_label = Label.new()
-	dialogue_label.position = Vector2(14, 49)
-	dialogue_label.size = Vector2(330, 54)
+	dialogue_label.position = Vector2(18, 50)
+	dialogue_label.size = Vector2(322, 54)
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_label.add_theme_color_override("font_color", Color("#e0d9c8"))
 	dialogue_label.add_theme_font_size_override("font_size", 8)
