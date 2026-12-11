@@ -55,6 +55,31 @@ jobs:
           echo "Godot export staged from: $EXPORT_DIR"
           find public -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
 
+      - name: Set up Node.js for browser test
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright pngjs
+          npx playwright install --with-deps chromium
+
+      - name: Run Godot in headless Chromium and detect black screen
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory public >/tmp/ashen-veil-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/godot/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node godot/tests/web_smoke_test.mjs
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
