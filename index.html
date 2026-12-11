@@ -672,9 +672,7 @@ function drawCityBase(){
    R(cx-19,y+66,38,64,'#211720');R(cx-16,y+69,32,61,'#573a36');R(cx-13,y+72,26,58,'#68463b');R(cx-1,y+72,2,58,'#2d2026');
    for(let yy=y+79;yy<y+126;yy+=10)R(cx-13,yy,26,1,'#b18a6044');
    R(cx-17,y+67,34,4,'#b18a62');R(cx-21,y+63,42,4,'#33242c');O(cx+10,y+100,2,'#e4b85e');
-   R(cx-43,y+8,86,20,'#211820');R(cx-40,y+10,80,16,'#573a35');R(cx-37,y+12,74,2,'#c5a06c');R(cx-37,y+22,74,2,'#2a1c24');
-   g.font='bold 8px Georgia';g.textAlign='center';g.fillStyle='#f0d2a0';text('СЛЕПОЙ ВОРОН',cx,y+21);
-   O(cx+49,y+17,5,'#111018');O(cx+54,y+14,3,'#17131b');R(cx+52,y+15,7,2,'#c29a60');R(cx-48,y+5,2,11,'#30232a');R(cx+46,y+5,2,11,'#30232a');
+   // Старое место вывески освобождено: теперь она висит поверх фасада и не перекрывается крышей.
    R(x+20,y+70,w-40,5,'#30212a');R(x+22,y+75,w-44,10,'#762f3b');
    for(let ax=x+24;ax<x+w-25;ax+=14){R(ax,y+75,7,10,'#b18a62');R(ax+7,y+75,7,10,'#632b38');g.beginPath();g.moveTo(ax,y+84);g.lineTo(ax+7,y+91);g.lineTo(ax+14,y+84);g.closePath();g.fillStyle='#6b2937';g.fill()}
    // Крыша таверны: единая геометрия скатов. Половина ширины
@@ -709,6 +707,42 @@ function drawCityBase(){
    g.strokeStyle='#b89a7b';g.lineWidth=2;g.beginPath();g.moveTo(roofLeft+2,roofBase-3);g.lineTo(cx,roofTop+2);g.lineTo(roofRight-2,roofBase-3);g.stroke();
    g.strokeStyle='#d0b18a';g.lineWidth=3;g.beginPath();g.moveTo(cx,roofTop-2);g.lineTo(cx,roofTop+7);g.stroke();
    for(const ex of [roofLeft+3,roofRight-3]){R(ex-3,roofBase-5,6,9,'#29202b');O(ex,roofBase-7,3,'#c3a078');}
+   // Глубокие карнизы: тень под свесом и отдельная деревянная балка.
+   R(x-10,y+12,w+20,7,'#17131d');R(x-8,y+16,w+16,3,'#a17b5d');R(x-5,y+20,w+10,2,'#d0ad83');
+   for(let bx=x+9;bx<x+w-5;bx+=27){R(bx,y+18,5,49,'#3b292c');R(bx+1,y+19,1,46,'#b18b6755');R(bx-2,y+63,9,5,'#2b2028');}
+   // Каменные блоки с разной длиной швов и выступающими светлыми кромками.
+   for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+    const bx=x+8+col*22+(row%2)*10,by=y+23+row*8;
+    if(by>y+64)continue;
+    R(bx,by,18,6,(row+col)%3===0?'#9a8068':'#806b58');
+    R(bx+1,by,16,1,'#c0a18455');R(bx+2,by+5,14,1,'#30272b55');
+   }
+   // Выступающие подоконники, тёмные откосы и каменные боковые наличники.
+   for(const wx of [x+29,x+w-47]){
+    R(wx-5,y+27,29,4,'#2a2028');R(wx-4,y+29,27,2,'#c2a17c');
+    R(wx-4,y+66,27,5,'#30252b');R(wx-2,y+67,23,2,'#b18a69');
+    R(wx-5,y+31,3,34,'#3a2a2d');R(wx+20,y+31,3,34,'#3a2a2d');
+   }
+   // Арочный портал с глубиной каменного откоса.
+   R(cx-23,y+62,46,69,'#17131b');R(cx-20,y+64,40,67,'#a18469');
+   R(cx-16,y+68,32,63,'#211820');R(cx-13,y+70,26,61,'#60433a');
+   for(let k=0;k<5;k++){R(cx-25+k*10,y+60-Math.abs(2-k)*3,9,5,'#b39778');R(cx-24+k*10,y+61-Math.abs(2-k)*3,7,2,'#d0b18a');}
+   // Вывеска на кованых подвесах, гарантированно рисуется поверх крыши.
+   R(cx-55,y+39,110,23,'#17131d');R(cx-52,y+41,104,18,'#674537');R(cx-49,y+43,98,2,'#d1ad78');R(cx-49,y+56,98,2,'#302027');
+   R(cx-55,y+39,4,23,'#b08a5e');R(cx+51,y+39,4,23,'#b08a5e');
+   g.strokeStyle='#30242b';g.lineWidth=2;g.beginPath();g.moveTo(cx-43,y+39);g.lineTo(cx-43,y+29);g.moveTo(cx+43,y+39);g.lineTo(cx+43,y+29);g.stroke();
+   g.font='bold 7px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f6d8a6';g.shadowColor='#ffbf70';g.shadowBlur=4;
+   g.fillText('СЛЕПОЙ ВОРОН',cx,y+50);g.shadowBlur=0;g.textBaseline='alphabetic';
+   O(cx+48,y+50,3,'#17131b');O(cx+51,y+48,2,'#17131b');R(cx+51,y+49,5,1,'#d2aa70');
+   // Кованые уголки и заклёпки вывески.
+   for(const sx of [cx-50,cx+50]){O(sx,y+45,1.5,'#e1bd83');O(sx,y+56,1.5,'#e1bd83');}
+   // Цоколь и ступени отделяют здание от земли.
+   R(x-5,y+126,w+10,7,'#29232a');R(x-2,y+127,w+4,2,'#b29a7d');R(x+3,y+133,w-6,3,'#55453f');
+   R(cx-28,y+132,56,4,'#30252b');R(cx-24,y+136,48,3,'#8b745f');R(cx-20,y+139,40,2,'#3b3031');
+   // Тонкие потёки дождя и следы времени на камне.
+   for(const mark of [[x+16,y+28,2,18],[x+87,y+24,1,13],[x+w-18,y+31,2,20],[x+68,y+91,1,12],[x+w-61,y+87,2,17]]){
+    R(mark[0],mark[1],mark[2],mark[3],'#40363a44');
+   }
    R(cx-12,y-27,24,24,'#211821');R(cx-8,y-23,16,19,'#9b6045');R(cx-5,y-20,10,16,'#ffc16b');R(cx-1,y-23,2,19,'#382630');glow(cx,y-12,27,'#ffad4d66');
    R(x+w-30,y-56,15,31,'#30242d');R(x+w-27,y-53,9,26,'#59424a');R(x+w-31,y-57,17,4,'#b18a62');R(x+w-24,y-66,2,11,'#b99a79');R(x+w-30,y-64,14,2,'#b99a79');O(x+w-23,y-68,2,'#e2bd78');
    for(const lx of [x+14,x+w-14]){R(lx-1,y+51,2,17,'#211820');R(lx-5,y+49,10,2,'#b18a62');R(lx-4,y+41,8,8,'#382630');R(lx-2,y+43,4,4,'#ffd18a');glow(lx,y+46,25,'#ffad4d66')}
