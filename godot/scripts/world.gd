@@ -38,6 +38,7 @@ func _ready() -> void:
 	_build_ui()
 	y_sort_enabled = true
 	_build_ground()
+	_build_ground_cover()
 	_build_atmosphere()
 	_build_forest()
 	_build_graveyard()
@@ -131,6 +132,61 @@ func _build_ground() -> void:
 		detail.z_index = -88
 		detail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(detail)
+
+func _build_ground_cover() -> void:
+	# Moss grows in broken pockets at the forest edge, not as a uniform green overlay.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 63821
+	var moss_centers := [
+		Vector2(-1260, -590), Vector2(-980, 520), Vector2(-620, -650),
+		Vector2(-360, 690), Vector2(120, -650), Vector2(520, 650),
+		Vector2(900, -520), Vector2(1210, 360), Vector2(-1320, 80),
+		Vector2(1120, 650), Vector2(-760, 350), Vector2(700, -680)
+	]
+	for center in moss_centers:
+		var pieces := rng.randi_range(4, 7)
+		for i in range(pieces):
+			var logical := center + Vector2(rng.randfn() * 48.0, rng.randfn() * 34.0)
+			# Keep the village clearing, graveyard and worn path visually legible.
+			if absf(logical.x) < 560.0 and absf(logical.y) < 390.0:
+				continue
+			if logical.x > -940.0 and logical.x < 940.0:
+				var path_y := 210.0 + sin((logical.x + 900.0) / 60.0 * 0.23) * 85.0
+				if absf(logical.y - path_y) < 72.0:
+					continue
+			var tile := Sprite2D.new()
+			var atlas := AtlasTexture.new()
+			atlas.atlas = GROUND_DETAIL_ATLAS
+			atlas.region = Rect2((1 if rng.randf() < 0.72 else 2) * 32, 0, 32, 32)
+			tile.texture = atlas
+			tile.position = _iso(logical.x, logical.y)
+			var size := rng.randf_range(0.72, 1.28)
+			tile.scale = Vector2(size * rng.randf_range(1.0, 1.7), size)
+			tile.modulate = Color(0.72, 0.78, 0.69, rng.randf_range(0.22, 0.38))
+			tile.z_index = -89
+			tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			add_child(tile)
+
+	# Gravel gathers along the shoulders of the old track, leaving its center readable.
+	var gravel_rng := RandomNumberGenerator.new()
+	gravel_rng.seed = 92017
+	for i in range(56):
+		var gx := gravel_rng.randf_range(-860.0, 860.0)
+		var gy := 210.0 + sin((gx + 900.0) / 60.0 * 0.23) * 85.0
+		var side := -1.0 if gravel_rng.randf() < 0.5 else 1.0
+		gy += side * gravel_rng.randf_range(34.0, 61.0)
+		var pebble := Sprite2D.new()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = GROUND_DETAIL_ATLAS
+		atlas.region = Rect2((2 if gravel_rng.randf() < 0.65 else 3) * 32, 0, 32, 32)
+		pebble.texture = atlas
+		pebble.position = _iso(gx, gy)
+		var pebble_scale := gravel_rng.randf_range(0.28, 0.48)
+		pebble.scale = Vector2(pebble_scale * 1.35, pebble_scale)
+		pebble.modulate = Color(0.78, 0.79, 0.73, gravel_rng.randf_range(0.35, 0.58))
+		pebble.z_index = -87
+		pebble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(pebble)
 
 func _build_worn_path() -> void:
 	# A continuous, slightly ragged earth track sits beneath the individual stones.
