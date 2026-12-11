@@ -134,8 +134,8 @@ function updateHare(dt,now){
  else if(now>hare.next){hare.targetX=hare.homeX+Math.sin(now*.00019+hare.phase)*1.25;hare.targetY=hare.homeY+Math.cos(now*.00023+hare.phase)*.9;hare.next=now+2200;}
  const dx=hare.targetX-hare.x,dy=hare.targetY-hare.y,k=1-Math.exp(-dt*(now<hare.fleeUntil?3.2:1.1));
  const speed=now<hare.fleeUntil?2.5:.6;
- hare.vx+=(Math.abs(dx+dy)>.08?dx/Math.max(.01,Math.hypot(dx,dy))*speed:0-hare.vx)*k;
- hare.vy+=(Math.abs(dx+dy)>.08?dy/Math.max(.01,Math.hypot(dx,dy))*speed:0-hare.vy)*k;
+ const desiredX=Math.hypot(dx,dy)>.08?dx/Math.hypot(dx,dy)*speed:0,desiredY=Math.hypot(dx,dy)>.08?dy/Math.hypot(dx,dy)*speed:0;
+ hare.vx+=(desiredX-hare.vx)*k;hare.vy+=(desiredY-hare.vy)*k;
  let nx=hare.x+hare.vx*dt,ny=hare.y+hare.vy*dt;
  if(!blocked(nx,ny)){hare.x=nx;hare.y=ny;}else{hare.vx*=-.35;hare.vy*=-.35;hare.next=0;}
 }
