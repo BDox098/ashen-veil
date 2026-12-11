@@ -157,10 +157,10 @@ func _build_ground_cover() -> void:
 		Vector2(900, -520), Vector2(1210, 360), Vector2(-1320, 80),
 		Vector2(1120, 650), Vector2(-760, 350), Vector2(700, -680)
 	]
-	for center in moss_centers:
+	for center: Vector2 in moss_centers:
 		var pieces := rng.randi_range(4, 7)
 		for i in range(pieces):
-			var logical := center + Vector2(rng.randfn() * 48.0, rng.randfn() * 34.0)
+			var logical: Vector2 = center + Vector2(rng.randfn() * 48.0, rng.randfn() * 34.0)
 			# Keep the village clearing, graveyard and worn path visually legible.
 			if absf(logical.x) < 560.0 and absf(logical.y) < 390.0:
 				continue
