@@ -10,12 +10,12 @@ var walk_phase := 0.0
 var touch_input := Vector2.ZERO
 
 func set_touch_input(value: Vector2) -> void:
-\ttouch_input = value
+	touch_input = value
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-\tif touch_input.length_squared() > 0.01:
-\t\tinput_vector = touch_input
+	if touch_input.length_squared() > 0.01:
+		input_vector = touch_input
 	if input_vector.length_squared() > 0.001:
 		facing = input_vector.normalized()
 		velocity = velocity.move_toward(input_vector * move_speed, acceleration * delta)
