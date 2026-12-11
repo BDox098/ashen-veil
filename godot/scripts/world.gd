@@ -1167,6 +1167,31 @@ func _build_player() -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+
+	# A restrained screen-space vignette unifies the scene and gives the ruined
+	# settlement a deeper, more cinematic frame without hiding gameplay details.
+	var vignette := ColorRect.new()
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vignette_shader := Shader.new()
+	vignette_shader.code = """
+shader_type canvas_item;
+render_mode unshaded;
+
+void fragment() {
+	vec2 p = UV - vec2(0.5);
+	float distance_from_center = length(p * vec2(1.0, 0.78));
+	float edge = smoothstep(0.30, 0.78, distance_from_center);
+	vec2 pixel = floor(UV * vec2(480.0, 270.0));
+	float grain = fract(sin(dot(pixel, vec2(12.9898, 78.233))) * 43758.5453);
+	float alpha = edge * 0.43 + grain * 0.018;
+	COLOR = vec4(vec3(0.008, 0.012, 0.012), alpha);
+}
+"""
+	var vignette_material := ShaderMaterial.new()
+	vignette_material.shader = vignette_shader
+	vignette.material = vignette_material
+	layer.add_child(vignette)
 	mobile_hint = Label.new()
 	mobile_hint.text = "ASHEN VEIL  •  ПЕПЕЛЬНАЯ ПРИСТАНЬ"
 	mobile_hint.position = Vector2(14, 10)
