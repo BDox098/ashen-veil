@@ -429,6 +429,42 @@ const cityBuildings=[
  {name:'Твой дом',kind:'home',x:230,y:700,w:190,h:140,doorX:325,doorY:860},
  {name:'Собор Пепельного света',kind:'cathedral',x:1050,y:690,w:250,h:180,doorX:1175,doorY:890}
 ];
+
+// Архитектурная геометрия: один источник формы для крыши, стен и прохода.
+// Координаты заданы в мировом пространстве, а не по экранным пикселям.
+function cityRoofMesh(b){
+ const cx=b.x+b.w/2;
+ const tavern=b.kind==='tavern';
+ return [
+  {x:cx,y:b.y-(tavern?61:42)},
+  {x:b.x+b.w+(tavern?22:15),y:b.y+(tavern?17:13)},
+  {x:b.x-(tavern?22:15),y:b.y+(tavern?17:13)}
+ ];
+}
+function cityPointInPolygon(x,y,poly){
+ let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const a=poly[i],b=poly[j];
+  if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))inside=!inside;
+ }
+ return inside;
+}
+function cityBuildingSolidAt(px,py,b){
+ const footY=py+6,roof=cityRoofMesh(b);
+ const roofHit=cityPointInPolygon(px,footY,roof);
+ // Передняя стена — физическая плоскость с настоящим дверным разрывом.
+ const wallX=px>=b.x+4&&px<=b.x+b.w-4;
+ const wallY=footY>=b.y+8&&footY<=b.y+b.h+8;
+ const doorway=Math.abs(px-b.doorX)<22&&footY>=b.y+b.h-16&&footY<=b.doorY+13;
+ const wallHit=wallX&&wallY&&!doorway;
+ // Боковая грань имеет собственную толщину и тоже является препятствием.
+ const side=[
+  {x:b.x+b.w-3,y:b.y+5},{x:b.x+b.w+12,y:b.y+15},
+  {x:b.x+b.w+12,y:b.y+b.h+12},{x:b.x+b.w-3,y:b.y+b.h}
+ ];
+ const sideHit=cityPointInPolygon(px,footY,side);
+ return roofHit||wallHit||sideHit;
+}
 // Деревья Вальдхейма: общие координаты для отрисовки и коллизий.
 // Размещены вне главных улиц и входов в здания.
 const CITY_TREES=[
@@ -536,16 +572,8 @@ function cityUpdate(dt){
  p.x+=x*spd*dt;p.y+=y*spd*dt;
  if(state=='city'){
   p.x=Math.max(28,Math.min(CITY_W-28,p.x));p.y=Math.max(35,Math.min(CITY_H-28,p.y));
-  // Здания имеют отдельный твёрдый контур: силуэт крыши + каменный корпус.
-  // Проверяем точку ног героя, а не весь спрайт, как в top-down RPG.
-  const citySolidAt=(px,py,b)=>{
-   const fx=px,fy=py+6,cx=b.x+b.w/2,top=b.y-42,base=b.y+13;
-   const t=Math.max(0,Math.min(1,(fy-top)/(base-top)));
-   const roofHit=fy>=top&&fy<=base&&Math.abs(fx-cx)<=t*(b.w/2+15);
-   const bodyHit=fx>=b.x-5&&fx<=b.x+b.w+12&&fy>=b.y+8&&fy<=b.y+b.h+12;
-   const doorOpen=Math.abs(fx-b.doorX)<19&&fy>=b.y+b.h-18&&fy<=b.y+b.h+18;
-   return (roofHit||bodyHit)&&!doorOpen;
-  };
+  // Коллизии используют ту же геометрию, что и архитектурные слои.
+  const citySolidAt=cityBuildingSolidAt;
   // Раздельное разрешение осей: можно скользить вдоль фасада и углов.
   for(const b of cityBuildings){
    if(citySolidAt(p.x,p.y,b)){
@@ -877,11 +905,11 @@ function drawCityBase(){
   if(state=='city'){
    for(const b of cityBuildings){
     if(p.x>b.x-22&&p.x<b.x+b.w+22&&p.y<b.y+b.h+14){
-     const cx=b.x+b.w/2,rt=b.kind==='tavern'?b.y-61:b.y-42,rb=b.y+(b.kind==='tavern'?17:13);
-     const left=b.x-(b.kind==='tavern'?22:15),right=b.x+b.w+(b.kind==='tavern'?22:15);
+     const roofMesh=cityRoofMesh(b),cx=b.x+b.w/2;
+     const rt=roofMesh[0].y,rb=roofMesh[1].y,left=roofMesh[2].x,right=roofMesh[1].x;
      g.save();
-     // Точная форма кровли повторяет основной рендер, включая высокий конёк таверны.
-     g.beginPath();g.moveTo(cx,rt);g.lineTo(right,rb);g.lineTo(left,rb);g.closePath();g.clip();
+     // Фронтальный слой кровли использует ту же геометрию, что и физическая крыша.
+     g.beginPath();g.moveTo(roofMesh[0].x,roofMesh[0].y);g.lineTo(roofMesh[1].x,roofMesh[1].y);g.lineTo(roofMesh[2].x,roofMesh[2].y);g.closePath();g.clip();
      const shade=g.createLinearGradient(cx,rt,cx,rb);
      shade.addColorStop(0,b.kind==='tavern'?'#927783':'#79606a');
      shade.addColorStop(.48,b.kind==='tavern'?'#594352':'#493441');
