@@ -20,7 +20,7 @@ func _ready() -> void:
 
 # Logical map coordinates are projected onto an isometric 2:1 plane.
 func _iso(x: float, y: float) -> Vector2:
-	return Vector2((x - y) * 0.72, (x + y) * 0.36)
+	return Vector2((x - y) * 0.72, (x + y) * 0.44)
 
 func _build_ground() -> void:
 	var ground := Polygon2D.new()
@@ -312,7 +312,7 @@ func _build_player() -> void:
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 4.0
-	camera.zoom = Vector2(1.72, 1.72)
+	camera.zoom = Vector2(1.82, 1.82)
 	player.add_child(camera)
 	camera.make_current()
 
