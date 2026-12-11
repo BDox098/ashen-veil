@@ -124,64 +124,20 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	house.scale = Vector2.ONE * scale_factor
 	house.z_index = int(at.y)
 	add_child(house)
-	# Footprint shadow and two masonry walls give the structure visible height.
-	_add_diamond(house, Vector2(15, 21), Vector2(151, 48), Color(0.003, 0.006, 0.007, 0.68))
-	var left_wall := Polygon2D.new()
-	left_wall.polygon = PackedVector2Array([
-		Vector2(-112, -5), Vector2(-112, -105), Vector2(-24, -151),
-		Vector2(-24, -48), Vector2(-24, 28), Vector2(-112, 7)
+	# A single illustrated sprite replaces the old blocky polygon placeholder.
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-150, 12), Vector2(0, -42), Vector2(160, 12),
+		Vector2(0, 68)
 	])
-	left_wall.color = Color("#4b4840")
-	house.add_child(left_wall)
-	var right_wall := Polygon2D.new()
-	right_wall.polygon = PackedVector2Array([
-		Vector2(-24, -48), Vector2(76, -97), Vector2(112, -74),
-		Vector2(112, 25), Vector2(-24, 28)
-	])
-	right_wall.color = Color("#343934")
-	house.add_child(right_wall)
-	# Broken roof planes: dark underside, slate top and exposed rafters.
-	var roof_side := Polygon2D.new()
-	roof_side.polygon = PackedVector2Array([
-		Vector2(-133, -108), Vector2(-23, -170), Vector2(126, -105),
-		Vector2(76, -82), Vector2(-24, -132), Vector2(-112, -82)
-	])
-	roof_side.color = Color("#211f1d")
-	house.add_child(roof_side)
-	var roof_top := Polygon2D.new()
-	roof_top.polygon = PackedVector2Array([
-		Vector2(-133, -108), Vector2(-23, -180), Vector2(126, -105),
-		Vector2(75, -96), Vector2(-24, -145), Vector2(-112, -91)
-	])
-	roof_top.color = Color("#45423b")
-	house.add_child(roof_top)
-	var roof_break := Polygon2D.new()
-	roof_break.polygon = PackedVector2Array([
-		Vector2(-40, -169), Vector2(-19, -184), Vector2(8, -167),
-		Vector2(24, -151), Vector2(3, -158), Vector2(-14, -146)
-	])
-	roof_break.color = Color("#171a18")
-	house.add_child(roof_break)
-	# Doorway and a narrow cold window.
-	var doorway := Polygon2D.new()
-	doorway.polygon = PackedVector2Array([
-		Vector2(-12, 26), Vector2(-12, -34), Vector2(10, -48),
-		Vector2(31, -34), Vector2(31, 26)
-	])
-	doorway.color = Color("#151918")
-	house.add_child(doorway)
-	var window := Polygon2D.new()
-	window.position = Vector2(70, -51)
-	window.polygon = PackedVector2Array([
-		Vector2(-8, -13), Vector2(0, -19), Vector2(8, -13), Vector2(8, 8), Vector2(-8, 8)
-	])
-	window.color = Color("#171f20")
-	house.add_child(window)
-	var lintel := Line2D.new()
-	lintel.points = PackedVector2Array([Vector2(-17, -35), Vector2(10, -53), Vector2(36, -36)])
-	lintel.width = 5.0
-	lintel.default_color = Color("#686052")
-	house.add_child(lintel)
+	shadow.color = Color(0.005, 0.008, 0.007, 0.62)
+	house.add_child(shadow)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/ruined_house.svg")
+	sprite.position = Vector2(0, -145)
+	sprite.scale = Vector2(0.72, 0.72)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	house.add_child(sprite)
 
 func _add_well(at: Vector2) -> void:
 	var well := Node2D.new()
