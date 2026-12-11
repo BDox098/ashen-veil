@@ -4,6 +4,17 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const PIXEL_ATLAS_SCRIPT = preload("res://scripts/pixel_art_atlas.gd")
 const PLAYER_START := Vector2(0, 0)
 const FOREST_TILESET: Texture2D = preload("res://art/forest_tiles.png")
+const FOREST_TREE_TEXTURES: Array[Texture2D] = [
+	preload("res://art/foliage_004.png"),
+	preload("res://art/foliage_006.png"),
+	preload("res://art/foliage_008.png"),
+	preload("res://art/foliage_010.png")
+]
+const DEAD_TREE_TEXTURES: Array[Texture2D] = [
+	preload("res://art/foliage_022.png"),
+	preload("res://art/foliage_024.png"),
+	preload("res://art/foliage_026.png")
+]
 
 var player: CharacterBody2D
 var pixel_atlas: Texture2D
@@ -209,17 +220,14 @@ func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	])
 	shadow.color = Color(0.002, 0.005, 0.004, 0.72)
 	tree.add_child(shadow)
-	# Imported Kenney CC0 pixel-art forest sprites, sliced from the original atlas.
-	var variant := int(absf(at.x * 0.37 + at.y * 0.61)) % 3
-	var tree_regions := [96, 128, 192]
-	var atlas := AtlasTexture.new()
-	atlas.atlas = FOREST_TILESET
-	atlas.region = Rect2(tree_regions[variant], 0, 32, 64)
+	# Imported Kenney CC0 foliage sprites, with several distinct silhouettes.
+	var variant := int(absf(at.x * 0.37 + at.y * 0.61)) % FOREST_TREE_TEXTURES.size()
 	var sprite := Sprite2D.new()
-	sprite.texture = atlas
-	sprite.position = Vector2(0, -109 * scale_factor)
-	sprite.scale = Vector2.ONE * (3.4 * scale_factor)
-	sprite.modulate = Color("#8d9989")
+	sprite.texture = FOREST_TREE_TEXTURES[variant]
+	var visual_scale := scale_factor * 0.76
+	sprite.position = Vector2(0, -float(sprite.texture.get_height()) * visual_scale * 0.5)
+	sprite.scale = Vector2.ONE * visual_scale
+	sprite.modulate = Color("#697363")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
@@ -237,10 +245,13 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	tree.position = at
 	tree.z_index = 0
 	add_child(tree)
+	var variant := int(absf(at.x * 0.29 + at.y * 0.47)) % DEAD_TREE_TEXTURES.size()
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/dead_tree.svg")
-	sprite.position = Vector2(0, -96)
-	sprite.scale = Vector2.ONE * (0.46 * scale_factor)
+	sprite.texture = DEAD_TREE_TEXTURES[variant]
+	var visual_scale := scale_factor * 0.68
+	sprite.position = Vector2(0, -float(sprite.texture.get_height()) * visual_scale * 0.5)
+	sprite.scale = Vector2.ONE * visual_scale
+	sprite.modulate = Color("#8b8576")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
