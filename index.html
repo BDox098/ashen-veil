@@ -878,13 +878,21 @@ function drawCityBase(){
    for(const b of cityBuildings){
     const behind=p.y+5<b.y+b.h+10&&p.x>b.x-18&&p.x<b.x+b.w+18;
     if(!behind)continue;
-    const fy=b.y+b.h-19;
-    const fg=g.createLinearGradient(0,fy,0,b.y+b.h+15);
+    const fy=b.y+b.h-19, bottom=b.y+b.h+12;
+    const fg=g.createLinearGradient(0,fy,0,bottom);
     fg.addColorStop(0,'#70564e');fg.addColorStop(.35,'#49363b');fg.addColorStop(1,'#211a24');
-    g.fillStyle=fg;g.beginPath();g.moveTo(b.x+2,fy);g.lineTo(b.x+b.w-2,fy);g.lineTo(b.x+b.w+12,b.y+b.h+12);g.lineTo(b.x+9,b.y+b.h+12);g.closePath();g.fill();
-    g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
-    for(let bx=b.x+12;bx<b.x+b.w-8;bx+=29){R(bx,fy+5,1,13,'#c4a18a35');R(bx+1,fy+5,17,1,'#c4a18a22')}
-    R(b.doorX-17,b.doorY-27,34,4,'#211821');R(b.doorX-15,b.doorY-25,30,3,'#b18a58');
+    // Цоколь состоит из двух частей: дверной проём и порог остаются свободными.
+    const gap=Math.max(23,(b.kind==='tavern'?25:21));
+    g.fillStyle=fg;
+    for(const [x1,x2] of [[b.x+2,b.doorX-gap],[b.doorX+gap,b.x+b.w-2]]){
+     if(x2<=x1)continue;
+     g.beginPath();g.moveTo(x1,fy);g.lineTo(x2,fy);g.lineTo(x2+10,bottom);g.lineTo(x1+7,bottom);g.closePath();g.fill();
+     g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
+    }
+    for(let bx=b.x+12;bx<b.x+b.w-8;bx+=29){
+     if(Math.abs(bx-b.doorX)<gap+18)continue;
+     R(bx,fy+5,1,13,'#c4a18a35');R(bx+1,fy+5,17,1,'#c4a18a22');
+    }
    }
   }
   // Слои перекрытия: если герой идёт за зданием, его кровля скрывает спрайт,
