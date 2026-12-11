@@ -210,7 +210,7 @@ function act(a){
  if(a=='heavy'&&p.cd<=0){p.cd=1;p.spin=.25;sfx(180,60,.25,'triangle');for(const f of [...foes])if(dist(f,p)<(f.k==2?56:42))hit(f,p.dmg*2);smash(44)}
 }
 function hurt(n){if(p.safe<=0){p.hp-=Math.round(n*p.armor);p.safe=.7;shake=.2;burst(p.x,p.y,'#d0303a',14);sfx(110,50,.18)}}
-function update(dt){
+function originalUpdate(dt){
  for(const k of ['swing','cd','dash','dashWait','safe','spin'])p[k]=Math.max(0,(p[k]||0)-dt);
  shake=Math.max(0,shake-dt);trail=trail.filter(q=>(q.t-=dt)>0);if(p.dash>0)trail.push({x:p.x,y:p.y,t:.2,flip:p.fx<0});fx=fx.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;return(q.t-=dt)>0});
  pulse=Math.max(0,pulse-dt);wait=Math.max(0,wait-dt);
@@ -344,7 +344,7 @@ function lights(){
  if(state!='menu'){L(p.x,p.y,100);for(const s of shots)L(s.x,s.y,28);for(const f of foes)L(f.x,f.y,f.k==2?70:30);if(relic)L(relic.x,relic.y,55);if(state=='hub'){L(150,92,55);for(const n of folk())L(n.x,n.y,42);L(420,120,60)}}
  g.drawImage(dark,0,0,480,270);
 }
-function draw(){
+function originalDraw(){
  g.setTransform(2,0,0,2,0,0);R(0,0,480,270,'#0d0b10');
  if(state=='menu'){title();return}
  const n=state=='run'?room:0;if(n!==painted)paint(n);
@@ -422,7 +422,7 @@ mainMenu();requestAnimationFrame(loop);
 
 
 // === ASHEN VEIL: город Вальдхейм и интерьеры ===
-const oldDraw=draw, oldUpdate=update;
+const oldDraw=originalDraw, oldUpdate=originalUpdate;
 const CITY_W=1600, CITY_H=1100;
 const cityBuildings=[
  {name:'Таверна «Слепой ворон»',kind:'tavern',x:220,y:170,w:190,h:130,doorX:315,doorY:320},
