@@ -6,6 +6,9 @@ const PLAYER_START := Vector2(0, 0)
 var player: CharacterBody2D
 var mobile_hint: Label
 var touch_pad_script = preload("res://scripts/touch_pad.gd")
+var fog_layers: Array[Sprite2D] = []
+var brazier_lights: Array[PointLight2D] = []
+var atmosphere_clock := 0.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#101416"))
@@ -15,6 +18,7 @@ func _ready() -> void:
 	_build_forest()
 	_build_graveyard()
 	_build_village()
+	_build_rubble()
 	_build_player()
 	_build_ui()
 
@@ -117,6 +121,7 @@ func _build_atmosphere() -> void:
 		fog.z_index = -70
 		fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(fog)
+		fog_layers.append(fog)
 
 func _make_fog_texture() -> Texture2D:
 	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
@@ -170,6 +175,40 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	sprite.scale = Vector2(0.52, 0.52)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	grave.add_child(sprite)
+
+func _build_rubble() -> void:
+	# Small, irregular debris clusters break up the empty ground around ruined structures.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 88421
+	var sites := [
+		_iso(360, -70), _iso(220, -190), _iso(-520, 80),
+		_iso(-720, -470), _iso(680, 170), _iso(-870, 210),
+		_iso(470, 260), _iso(-120, -230), _iso(810, 80)
+	]
+	for site in sites:
+		var cluster := Node2D.new()
+		cluster.position = site
+		cluster.z_index = 0
+		add_child(cluster)
+		for i in range(rng.randi_range(4, 8)):
+			var rock := Polygon2D.new()
+			var w := rng.randf_range(4.0, 12.0)
+			var h := rng.randf_range(2.0, 6.0)
+			var offset := Vector2(rng.randf_range(-32.0, 32.0), rng.randf_range(-13.0, 13.0))
+			rock.position = offset
+			rock.polygon = PackedVector2Array([
+				Vector2(-w, 0), Vector2(-w * 0.35, -h),
+				Vector2(w * 0.75, -h * 0.7), Vector2(w, h * 0.2),
+				Vector2(-w * 0.45, h)
+			])
+			rock.color = [Color("#30332f"), Color("#41413a"), Color("#252b29"), Color("#555148")][rng.randi_range(0, 3)]
+			cluster.add_child(rock)
+			var shadow := Polygon2D.new()
+			shadow.position = offset + Vector2(2.0, 3.0)
+			shadow.polygon = rock.polygon
+			shadow.color = Color(0.0, 0.0, 0.0, 0.28)
+			cluster.add_child(shadow)
+			cluster.move_child(shadow, 0)
 
 func _build_village() -> void:
 	_add_ruined_house(_iso(280, -110), 1.0)
@@ -315,6 +354,7 @@ func _add_brazier(at: Vector2) -> void:
 	light.texture = _make_light_texture()
 	light.texture_scale = 1.7
 	brazier.add_child(light)
+	brazier_lights.append(light)
 
 func _make_light_texture() -> Texture2D:
 	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
@@ -369,6 +409,17 @@ func _build_ui() -> void:
 	layer.add_child(pad)
 	pad.move_changed.connect(player.set_touch_input)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	atmosphere_clock += delta
+	# Slow, subtle fog drift gives the world motion without making the camera or scene shake.
+	for i in range(fog_layers.size()):
+		var fog := fog_layers[i]
+		fog.position.x += sin(atmosphere_clock * 0.11 + float(i) * 1.7) * delta * 3.0
+		fog.position.y += cos(atmosphere_clock * 0.08 + float(i) * 1.3) * delta * 1.2
+	# Braziers breathe gently; the light never pulses hard enough to distract from movement.
+	for i in range(brazier_lights.size()):
+		var light := brazier_lights[i]
+		light.energy = 0.52 + sin(atmosphere_clock * 2.1 + float(i) * 2.4) * 0.035
+		light.texture_scale = 1.68 + sin(atmosphere_clock * 1.6 + float(i)) * 0.045
 	if mobile_hint:
 		mobile_hint.visible = true

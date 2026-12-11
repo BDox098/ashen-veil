@@ -42,3 +42,14 @@ The project uses a moderately elevated 2.5D/isometric camera and a restrained, g
 ## Current implementation status
 
 The existing house, chapel, gravestone, dead-tree and ground illustrations are still project-authored placeholders. No third-party art pack has been imported yet. The next valid step is to obtain a suitable pack's files, inspect its actual sprite sheets and metadata, then integrate a small environment slice and verify the Godot web export.
+
+
+## Free dark-fantasy sample reviewed (December 2026)
+
+### Mythryl Studio — 2D Pixel Dark Fantasy (free Godot 4 edition)
+- Source: https://mythrylstudio.itch.io/pixel-dark-fantasy
+- Free sample contents: 45 images, including a chapel in several states, headstones, iron railings, lantern post, gnarled tree, candle, blighted ground and paths.
+- Godot 4 sample archive is listed at 449 kB; sprite/Tiled sample at 403 kB.
+- License terms on the listing permit use in commercial and non-commercial projects and editing/recolouring; redistribution of the raw pack is prohibited.
+- Fit assessment: strong thematic match and native Godot 4 sample, but pixel-art rendering differs from the current painterly SVG placeholders. Integrate only as a coherent location/biome slice after testing actual image scale and palette; do not mix individual pieces indiscriminately.
+- Status: reviewed and selected for a future free-sample integration pass; archive not yet imported into the repository.
