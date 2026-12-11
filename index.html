@@ -513,6 +513,11 @@ function cityUpdate(dt){
    const doorGap=Math.abs(p.x-b.doorX)<23&&p.y>b.y+b.h-18;
    if(inX&&inY&&!doorGap){p.x=ox;p.y=oy;break}
   }
+  // Стволы деревьев — твёрдые препятствия; обходить можно с любой стороны.
+  for(const t of CITY_TREES){
+   const tx=t[0],ty=t[1]+11,rr=23;
+   if(Math.hypot(p.x-tx,p.y-ty)<rr && Math.hypot(ox-tx,oy-ty)>=rr){p.x=ox;p.y=oy;break}
+  }
  }else{
   p.x=Math.max(22,Math.min(458,p.x));p.y=Math.max(42,Math.min(246,p.y));
   if(p.y<28)p.y=28;
@@ -638,12 +643,13 @@ function drawCityBase(){
   }
   // Рассыпанные листья, каменная крошка и небольшие заросли у стен
   for(let i=0;i<95;i++){const x=(i*173+41)%CITY_W,y=(i*257+83)%CITY_H;if((x>440&&x<610)||(y>425&&y<585))continue;R(x,y,2+(i%3),1,i%4===0?'#9b795255':i%3===0?'#69745466':'#17151b99');if(i%7===0)R(x+3,y-2,1,3,'#7f896055')}
-  // Деревья: видимый ствол, корни и несколько слоёв густой кроны
-  for(const [x,y] of [[120,250],[500,250],[900,250],[1400,350],[180,850],[700,900],[1370,780],[900,1000]]){
-   O(x+2,y+15,19,'#17131b');R(x-3,y+1,7,22,'#382b29');R(x-1,y+4,3,17,'#71503a');R(x-10,y+17,10,3,'#302526');R(x+3,y+17,11,3,'#302526');
-   O(x,y-2,21,'#17251f');O(x-10,y-8,13,'#263d30');O(x+9,y-9,14,'#304936');O(x-2,y-17,13,'#405a3c');O(x+13,y+1,10,'#1e352b');O(x-13,y+3,10,'#1d3329');
-   O(x-7,y-14,5,'#61704a');O(x+5,y-20,5,'#66734b');O(x+14,y-7,4,'#718054');O(x-15,y-2,4,'#526747');
-   R(x-8,y-10,3,2,'#9b9562');R(x+7,y-15,3,2,'#a39a67');O(x-4,y-4,3,'#18291f');
+  // Деревья растут на грунтовых участках, вне проезжей части и фасадов.
+  for(const [x,y] of CITY_TREES){
+   O(x+3,y+16,22,'#17131b');O(x,y+17,14,'#22201d');
+   R(x-4,y+1,8,24,'#382b29');R(x-2,y+4,3,18,'#71503a');R(x-13,y+18,13,3,'#302526');R(x+3,y+18,13,3,'#302526');
+   O(x,y-2,23,'#111a18');O(x-11,y-8,14,'#1c3028');O(x+10,y-9,15,'#24392d');O(x-2,y-18,14,'#344536');O(x+14,y+1,11,'#172b23');O(x-14,y+3,11,'#192c24');
+   O(x-7,y-14,5,'#4c6045');O(x+5,y-20,5,'#53654a');O(x+14,y-7,4,'#586b4c');O(x-15,y-2,4,'#43583f');
+   R(x-8,y-10,3,2,'#777451');R(x+7,y-15,3,2,'#85805a');O(x-4,y-4,3,'#111f19');
   }
   // Уличные мелочи: бочки, ящики, мешки и скамьи
   for(const [x,y] of [[300,390],[720,610],[1120,390],[1480,720]]){
@@ -702,9 +708,11 @@ function drawCity(){
  // Атмосферный слой: мягкая виньетка, туман и летящий пепел
  g.save();g.setTransform(2,0,0,2,0,0);
  const shade=g.createRadialGradient(240,128,55,240,128,290);shade.addColorStop(0,'#09070b00');shade.addColorStop(.72,'#09070b22');shade.addColorStop(1,'#050409b8');g.fillStyle=shade;g.fillRect(0,0,480,270);
- const haze=g.createLinearGradient(0,150,0,270);haze.addColorStop(0,'#b5a2a000');haze.addColorStop(1,'#b5a2a018');g.fillStyle=haze;g.fillRect(0,145,480,125);
- for(let i=0;i<34;i++){const x=((i*83+time*(7+(i%4)*2))%520)-20;const y=(i*47+Math.sin(time*.7+i)*13+time*(2+i%3))%290;g.globalAlpha=.12+(i%4)*.035;g.fillStyle=i%5==0?'#e6b77a':'#d7c7b5';g.fillRect(x,y,1+(i%3==0?1:0),1)}
- g.globalAlpha=1;
+ const haze=g.createLinearGradient(0,105,0,270);haze.addColorStop(0,'#b5a2a000');haze.addColorStop(.55,'#8e899018');haze.addColorStop(1,'#b5a2a02b');g.fillStyle=haze;g.fillRect(0,105,480,165);
+ // Низкий туман медленно стелется по пустым улицам.
+ for(let i=0;i<7;i++){const x=((i*91-time*(4+i%3)*1.5)%560+560)%560-40,y=155+i*15+Math.sin(time*.35+i)*5;g.globalAlpha=.035+(i%3)*.012;g.fillStyle='#c1bdc5';g.beginPath();g.ellipse(x,y,54+i%3*17,5+i%2*3,-.04,0,Math.PI*2);g.fill()}
+ for(let i=0;i<22;i++){const x=((i*83+time*(2+(i%4)))%520)-20;const y=(i*47+Math.sin(time*.45+i)*13+time*(.8+i%3)*.45)%290;g.globalAlpha=.08+(i%4)*.025;g.fillStyle=i%5==0?'#b8a58d':'#b8b6bd';g.fillRect(x,y,1,1)}
+ g.globalAlpha=1;g.fillStyle='#09091018';g.fillRect(0,0,480,270);
  if(state=='city'){g.fillStyle='#160f18cc';g.fillRect(8,8,148,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,147,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText('ВАЛЬДХЕЙМ  •  СУМЕРКИ',16,22)}
  else {g.fillStyle='#160f18cc';g.fillRect(8,8,132,22);g.strokeStyle='#9b795266';g.strokeRect(8.5,8.5,131,21);g.font='9px Georgia';g.textAlign='left';g.fillStyle='#e6d2ad';g.fillText(currentBuilding?currentBuilding.name.toUpperCase():'ИНТЕРЬЕР',16,22)}
  g.restore();
