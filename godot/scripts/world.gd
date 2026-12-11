@@ -593,7 +593,9 @@ func _process(delta: float) -> void:
 	for i in range(ash_motes.size()):
 		var mote := ash_motes[i]
 		mote.position += ash_drift[i] * delta
-		mote.modulate.a = 0.22 + sin(atmosphere_clock * 0.7 + float(i) * 1.9) * 0.08
+		var mote_tint := mote.modulate
+		mote_tint.a = 0.22 + sin(atmosphere_clock * 0.7 + float(i) * 1.9) * 0.08
+		mote.modulate = mote_tint
 		if mote.position.y < -700.0:
 			mote.position.y = 700.0
 			mote.position.x = fposmod(mote.position.x + 180.0, 1500.0) - 750.0
