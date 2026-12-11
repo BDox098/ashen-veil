@@ -5,6 +5,7 @@ const WORLD_LIMIT := Vector2(1700, 1100)
 
 var player: CharacterBody2D
 var mobile_hint: Label
+var touch_pad_script = preload("res://scripts/touch_pad.gd")
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#101518"))
@@ -147,7 +148,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	mobile_hint = Label.new()
-	mobile_hint.text = "ASHEN VEIL   •   WASD / СТРЕЛКИ — ДВИЖЕНИЕ"
+	mobile_hint.text = "ASHEN VEIL   •   УПРАВЛЕНИЕ: ДЖОЙСТИК / WASD"
 	mobile_hint.position = Vector2(22, 18)
 	mobile_hint.add_theme_color_override("font_color", Color("#b7b3a8"))
 	mobile_hint.add_theme_font_size_override("font_size", 15)
@@ -158,6 +159,15 @@ func _build_ui() -> void:
 	note.add_theme_color_override("font_color", Color("#777d78"))
 	note.add_theme_font_size_override("font_size", 11)
 	layer.add_child(note)
+\tvar pad = touch_pad_script.new()
+\tpad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+\tpad.offset_left = 24
+\tpad.offset_top = -194
+\tpad.offset_right = 194
+\tpad.offset_bottom = -24
+\tpad.custom_minimum_size = Vector2(170, 170)
+\tlayer.add_child(pad)
+\tpad.move_changed.connect(player.set_touch_input)
 
 func _process(_delta: float) -> void:
 	if mobile_hint:
