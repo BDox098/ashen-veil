@@ -179,6 +179,7 @@ func _build_village() -> void:
 	_add_broken_fence(_iso(440, 230))
 	_add_brazier(_iso(-300, 330))
 	_add_brazier(_iso(320, -10))
+	_add_imported_ruin(_iso(720, 140), 2.35)
 
 func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	var house := Node2D.new()
@@ -221,6 +222,28 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	sprite.scale = Vector2(0.72, 0.72)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	chapel.add_child(sprite)
+
+func _add_imported_ruin(at: Vector2, scale_factor: float) -> void:
+	# CC0 isometric ruin by nicubunu (OpenGameArt); kept as original SVG.
+	var ruin := Node2D.new()
+	ruin.position = at
+	ruin.z_index = 0
+	add_child(ruin)
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-78, 4), Vector2(-4, -26), Vector2(82, 6),
+		Vector2(4, 34)
+	])
+	shadow.color = Color(0.002, 0.004, 0.004, 0.62)
+	ruin.add_child(shadow)
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://art/imported_ruins_cc0.svg")
+	sprite.position = Vector2(0, -42)
+	sprite.scale = Vector2.ONE * scale_factor
+	sprite.modulate = Color("#c0c2b9")
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	ruin.add_child(sprite)
+
 
 func _add_well(at: Vector2) -> void:
 	var well := Node2D.new()
