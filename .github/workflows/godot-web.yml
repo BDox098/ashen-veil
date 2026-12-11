@@ -40,8 +40,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public/godot
+          mkdir -p public/godot public/legacy
           cp index.html public/index.html
+          cp legacy/old-prototype.html public/legacy/index.html
           EXPORT_HTML="$(find godot/build -maxdepth 4 -type f -name index.html -print -quit)"
           if [ -z "$EXPORT_HTML" ]; then
             echo "Godot export index.html was not found"
