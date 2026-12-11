@@ -592,15 +592,25 @@ function drawCityBase(){
   // Центральные проезды оставлены свободными: фонари размещаются только у тротуаров.
   // Дома и входы
   for(const b of cityBuildings){
-   // Объёмный каменный корпус: глубокая правая грань и нижний цоколь.
-   R(b.x+9,b.y+12,b.w+10,b.h+8,'#17131b');
-   const side=g.createLinearGradient(b.x+b.w,b.y,b.x+b.w+12,b.y);
-   side.addColorStop(0,'#40313a');side.addColorStop(1,'#17131b');
-   R(b.x+b.w-2,b.y+7,14,b.h+5,side);
-   R(b.x+5,b.y+b.h-2,b.w+7,10,'#211820');
-   R(b.x+2,b.y+2,b.w,b.h,'#6b5550');R(b.x+7,b.y+7,b.w-10,b.h-12,'#8a6c5a');
-   R(b.x+b.w-3,b.y+12,3,b.h-23,'#c0a18455');
-   R(b.x+8,b.y+b.h-8,b.w-12,2,'#b49a7b55');
+   // Тень здания лежит на земле отдельным слоем, со смещением от стен.
+   g.save();g.globalAlpha=.48;g.beginPath();g.moveTo(b.x-5,b.y+8);g.lineTo(b.x+b.w+17,b.y+8);g.lineTo(b.x+b.w+29,b.y+b.h+28);g.lineTo(b.x+8,b.y+b.h+28);g.closePath();g.fillStyle='#08070d';g.fill();g.restore();
+   // Правая боковая стена — отдельная плоскость, а не обводка плоского прямоугольника.
+   const side=g.createLinearGradient(b.x+b.w,b.y,b.x+b.w+24,b.y);
+   side.addColorStop(0,'#57414a');side.addColorStop(.38,'#382a35');side.addColorStop(1,'#17131c');
+   g.beginPath();g.moveTo(b.x+b.w-3,b.y+5);g.lineTo(b.x+b.w+12,b.y+15);g.lineTo(b.x+b.w+12,b.y+b.h+12);g.lineTo(b.x+b.w-3,b.y+b.h);g.closePath();g.fillStyle=side;g.fill();
+   g.strokeStyle='#17121a';g.lineWidth=2;g.stroke();
+   // Передний торец фундамента создаёт заметную толщину стен.
+   const front=g.createLinearGradient(0,b.y+b.h-5,0,b.y+b.h+19);
+   front.addColorStop(0,'#65504b');front.addColorStop(.28,'#49363b');front.addColorStop(1,'#211a24');
+   g.beginPath();g.moveTo(b.x+2,b.y+b.h-4);g.lineTo(b.x+b.w-2,b.y+b.h-4);g.lineTo(b.x+b.w+12,b.y+b.h+12);g.lineTo(b.x+9,b.y+b.h+12);g.closePath();g.fillStyle=front;g.fill();
+   g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
+   R(b.x+2,b.y+2,b.w-2,b.h-7,'#6b5550');R(b.x+7,b.y+7,b.w-12,b.h-17,'#8a6c5a');
+   // Светлая фаска слева и глубокая тень справа подчёркивают плоскости.
+   R(b.x+3,b.y+12,3,b.h-26,'#c0a18466');R(b.x+b.w-7,b.y+12,4,b.h-25,'#21182088');
+   R(b.x+10,b.y+b.h-9,b.w-23,2,'#b49a7b77');
+   // Каменные швы на боковом торце и нижнем фундаменте.
+   for(let sy=b.y+34;sy<b.y+b.h;sy+=28){R(b.x+b.w+1,sy,10,1,'#c4a18a35');}
+   for(let sx=b.x+28;sx<b.x+b.w-8;sx+=34){R(sx,b.y+b.h+3,1,7,'#c4a18a30');}
    R(b.x-5,b.y-10,b.w+10,22,'#30232d');R(b.x+2,b.y-7,b.w-4,15,b.kind=='cathedral'?'#51405a':'#49333a');
    for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){R(wx,b.y+35,18,28,'#211d2b');R(wx+3,b.y+38,12,22,'#6b8490');R(wx+8,b.y+38,2,22,'#c9a45c')}
    // Кровля, каменная кладка и архитектурные акценты
@@ -836,6 +846,20 @@ function drawCityBase(){
   sprite(3,p.x,p.y+10+cityStep,1.85,p.fx<0,p.safe>0&&Math.floor(time*16)%2,p.moving);
   // Меч Альрика снова виден в городе — используется штатный клинок боевой сцены.
   sword();
+  // Слои перекрытия: если герой идёт за зданием, его кровля скрывает спрайт,
+  // как в классических top-down RPG. Впереди здания персонаж остаётся поверх.
+  if(state=='city'){
+   for(const b of cityBuildings){
+    if(p.x>b.x-18&&p.x<b.x+b.w+18&&p.y<b.y+8){
+     const cx=b.x+b.w/2,rt=b.y-42,rb=b.y+13;
+     g.save();g.beginPath();g.moveTo(b.x-15,rb);g.lineTo(cx,rt);g.lineTo(b.x+b.w+15,rb);g.closePath();
+     const shade=g.createLinearGradient(cx,rt,cx,rb);shade.addColorStop(0,'#79606a');shade.addColorStop(.5,'#493441');shade.addColorStop(1,'#211923');
+     g.fillStyle=shade;g.fill();g.strokeStyle='#17121b';g.lineWidth=4;g.stroke();
+     for(let row=0;row<5;row++){const yy=rt+10+row*8,half=(yy-rt)*(b.w+30)/(rb-rt)/2;g.strokeStyle='#d0a68a38';g.lineWidth=1;g.beginPath();g.moveTo(cx-half+3,yy);g.lineTo(cx+half-3,yy);g.stroke()}
+     g.restore();
+    }
+   }
+  }
   g.restore();
  }else{
   // Интерьер здания
