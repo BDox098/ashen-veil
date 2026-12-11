@@ -6,8 +6,8 @@ class_name AshenPlayer
 @export var friction: float = 1100.0
 
 var facing := Vector2(0.0, 1.0)
-var walk_phase := 0.0
-var touch_input := Vector2.ZERO\nvar visual_sprite: Sprite2D
+var touch_input := Vector2.ZERO
+var visual_sprite: Sprite2D
 
 func set_touch_input(value: Vector2) -> void:
 	touch_input = value
@@ -21,22 +21,21 @@ func _physics_process(delta: float) -> void:
 	if iso_input.length_squared() > 0.001:
 		facing = iso_input.normalized()
 		velocity = velocity.move_toward(iso_input.normalized() * move_speed, acceleration * delta)
-		walk_phase += delta * 8.5
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 	move_and_slide()
-	queue_redraw()
 
 func _ready() -> void:
 	# Illustrated knight sprite replaces the temporary polygon-built figure.
-	visual_sprite = Sprite2D.new()\n\tvar visual := visual_sprite
-	visual.texture = preload("res://art/ashen_knight.svg")
-	visual.position = Vector2(0, -25)
-	visual.scale = Vector2(0.38, 0.38)
-	visual.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	visual.z_index = 1
-	add_child(visual)
+	visual_sprite = Sprite2D.new()
+	visual_sprite.texture = preload("res://art/ashen_knight.svg")
+	visual_sprite.position = Vector2(0, -25)
+	visual_sprite.scale = Vector2(0.38, 0.38)
+	visual_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	visual_sprite.z_index = 1
+	add_child(visual_sprite)
 
 func _process(_delta: float) -> void:
-	# Keep the sprite grounded and readable; no exaggerated bobbing.
-	if visual_sprite and absf(facing.x) > 0.15:\n\t\tvisual_sprite.flip_h = facing.x < 0.0
+	# Mirror the knight when moving to the opposite side.
+	if visual_sprite and absf(facing.x) > 0.15:
+		visual_sprite.flip_h = facing.x < 0.0
