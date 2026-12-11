@@ -1,9 +1,11 @@
 extends Node2D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const PIXEL_ATLAS_SCRIPT = preload("res://scripts/pixel_art_atlas.gd")
 const PLAYER_START := Vector2(0, 0)
 
 var player: CharacterBody2D
+var pixel_atlas: Texture2D
 var mobile_hint: Label
 var touch_pad_script = preload("res://scripts/touch_pad.gd")
 var fog_layers: Array[Sprite2D] = []
@@ -11,6 +13,7 @@ var brazier_lights: Array[PointLight2D] = []
 var atmosphere_clock := 0.0
 
 func _ready() -> void:
+	pixel_atlas = PIXEL_ATLAS_SCRIPT.create_atlas()
 	RenderingServer.set_default_clear_color(Color("#101416"))
 	y_sort_enabled = true
 	_build_ground()
@@ -26,13 +29,16 @@ func _ready() -> void:
 func _iso(x: float, y: float) -> Vector2:
 	return Vector2((x - y) * 0.72, (x + y) * 0.44)
 
+func _atlas_region(index: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = pixel_atlas
+	atlas.region = Rect2(index * 32, 0, 32, 32)
+	return atlas
+
 func _build_ground() -> void:
 	var ground := Polygon2D.new()
 	ground.z_index = -100
-	ground.texture = preload("res://art/ashen_ground.svg")
-	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ground.color = Color("#aeb0a4")
+	ground.color = Color("#343a34")
 	ground.polygon = PackedVector2Array([
 		_iso(-1450, -900), _iso(1450, -900),
 		_iso(1450, 900), _iso(-1450, 900)
@@ -73,6 +79,17 @@ func _build_ground() -> void:
 	for i in range(48):
 		var p := _iso(rng.randf_range(-1250, 1250), rng.randf_range(-760, 760))
 		_add_scrub(p, rng.randf_range(0.65, 1.25), rng)
+
+	# Pixel-art soil patches add material breakup without stretching a texture over the map.
+	for i in range(76):
+		var patch := Sprite2D.new()
+		patch.texture = _atlas_region(4)
+		patch.position = _iso(rng.randf_range(-1320, 1320), rng.randf_range(-780, 780))
+		patch.scale = Vector2.ONE * rng.randf_range(1.0, 1.65)
+		patch.modulate = Color(0.78, 0.82, 0.74, rng.randf_range(0.48, 0.82))
+		patch.z_index = -95
+		patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(patch)
 
 func _add_diamond(parent: Node2D, offset: Vector2, size: Vector2, tint: Color) -> void:
 	var shape := Polygon2D.new()
@@ -149,9 +166,9 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	tree.z_index = 0
 	add_child(tree)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/dead_tree.svg")
-	sprite.position = Vector2(0, -205)
-	sprite.scale = Vector2.ONE * (0.62 * scale_factor)
+	sprite.texture = _atlas_region(0)
+	sprite.position = Vector2(0, -48)
+	sprite.scale = Vector2.ONE * (3.3 * scale_factor)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
@@ -172,9 +189,9 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	grave.scale = Vector2.ONE * scale_factor
 	add_child(grave)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/old_gravestone.svg")
-	sprite.position = Vector2(0, -43)
-	sprite.scale = Vector2(0.52, 0.52)
+	sprite.texture = _atlas_region(3)
+	sprite.position = Vector2(0, -27)
+	sprite.scale = Vector2.ONE * 2.0
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grave.add_child(sprite)
 
@@ -238,9 +255,9 @@ func _add_ruined_house(at: Vector2, scale_factor: float) -> void:
 	shadow.color = Color(0.005, 0.008, 0.007, 0.62)
 	house.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/ruined_house.svg")
-	sprite.position = Vector2(0, -145)
-	sprite.scale = Vector2(0.72, 0.72)
+	sprite.texture = _atlas_region(2)
+	sprite.position = Vector2(0, -43)
+	sprite.scale = Vector2.ONE * 4.0
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	house.add_child(sprite)
 
@@ -259,9 +276,9 @@ func _add_ruined_chapel(at: Vector2, scale_factor: float) -> void:
 	shadow.color = Color(0.003, 0.006, 0.006, 0.68)
 	chapel.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/ruined_chapel.svg")
-	sprite.position = Vector2(0, -205)
-	sprite.scale = Vector2(0.72, 0.72)
+	sprite.texture = _atlas_region(1)
+	sprite.position = Vector2(0, -48)
+	sprite.scale = Vector2.ONE * 4.8
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	chapel.add_child(sprite)
 
@@ -280,10 +297,10 @@ func _add_imported_ruin(at: Vector2, scale_factor: float, angle: float = 0.0, mi
 	shadow.color = Color(0.002, 0.004, 0.004, 0.62)
 	ruin.add_child(shadow)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/imported_ruins_cc0.svg")
-	sprite.position = Vector2(0, -42)
-	sprite.scale = Vector2(-scale_factor if mirrored else scale_factor, scale_factor)
-	sprite.modulate = Color("#c0c2b9")
+	sprite.texture = _atlas_region(1)
+	sprite.position = Vector2(0, -38)
+	sprite.scale = Vector2(-scale_factor * 1.8 if mirrored else scale_factor * 1.8, scale_factor * 1.8)
+	sprite.modulate = Color("#969b8d")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ruin.add_child(sprite)
 
