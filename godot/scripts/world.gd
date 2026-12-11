@@ -25,11 +25,14 @@ func _iso(x: float, y: float) -> Vector2:
 func _build_ground() -> void:
 	var ground := Polygon2D.new()
 	ground.z_index = -100
+	ground.texture = preload("res://art/ashen_ground.svg")
+	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ground.color = Color("#aeb0a4")
 	ground.polygon = PackedVector2Array([
 		_iso(-1450, -900), _iso(1450, -900),
 		_iso(1450, 900), _iso(-1450, 900)
 	])
-	ground.color = Color("#202724")
 	add_child(ground)
 
 	var rng := RandomNumberGenerator.new()
