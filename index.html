@@ -862,7 +862,7 @@ function drawCityBase(){
   // как в классических top-down RPG. Впереди здания персонаж остаётся поверх.
   if(state=='city'){
    for(const b of cityBuildings){
-    if(p.x>b.x-18&&p.x<b.x+b.w+18&&p.y<b.y+8){
+    if(p.x>b.x-22&&p.x<b.x+b.w+22&&p.y<b.y+b.h+14){
      const cx=b.x+b.w/2,rt=b.y-42,rb=b.y+13;
      g.save();g.beginPath();g.moveTo(b.x-15,rb);g.lineTo(cx,rt);g.lineTo(b.x+b.w+15,rb);g.closePath();
      const shade=g.createLinearGradient(cx,rt,cx,rb);shade.addColorStop(0,'#79606a');shade.addColorStop(.5,'#493441');shade.addColorStop(1,'#211923');
