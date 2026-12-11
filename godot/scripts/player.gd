@@ -1,41 +1,62 @@
 extends CharacterBody2D
 class_name AshenPlayer
 
-@export var move_speed: float = 185.0
-@export var acceleration: float = 900.0
-@export var friction: float = 1100.0
+@export var move_speed: float = 178.0
+@export var acceleration: float = 1050.0
+@export var friction: float = 1250.0
 
 var facing := Vector2(0.0, 1.0)
 var touch_input := Vector2.ZERO
 var visual_sprite: Sprite2D
+var animation_clock: float = 0.0
+var step_phase: float = 0.0
+var is_moving: bool = false
+var base_sprite_position := Vector2(0.0, -38.0)
 
 func set_touch_input(value: Vector2) -> void:
-	touch_input = value
+	touch_input = value.limit_length(1.0)
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if touch_input.length_squared() > 0.01:
+	if touch_input.length_squared() > 0.001:
 		input_vector = touch_input
-	# Convert the four-way input into an isometric screen-space direction.
+	input_vector = input_vector.limit_length(1.0)
 	var iso_input := Vector2((input_vector.x - input_vector.y) * 0.72, (input_vector.x + input_vector.y) * 0.36)
-	if iso_input.length_squared() > 0.001:
+	is_moving = iso_input.length_squared() > 0.001
+	if is_moving:
 		facing = iso_input.normalized()
-		velocity = velocity.move_toward(iso_input.normalized() * move_speed, acceleration * delta)
+		velocity = velocity.move_toward(facing * move_speed, acceleration * delta)
+		step_phase += delta * (8.5 + velocity.length() * 0.012)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		step_phase = move_toward(step_phase, 0.0, delta * 5.0)
 	move_and_slide()
 
 func _ready() -> void:
-	# Illustrated knight sprite replaces the temporary polygon-built figure.
 	visual_sprite = Sprite2D.new()
 	visual_sprite.texture = preload("res://art/ashen_knight.svg")
-	visual_sprite.position = Vector2(0, -34)
-	visual_sprite.scale = Vector2(0.52, 0.52)
+	visual_sprite.position = base_sprite_position
+	visual_sprite.scale = Vector2(0.68, 0.68)
 	visual_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visual_sprite.z_index = 1
 	add_child(visual_sprite)
 
-func _process(_delta: float) -> void:
-	# Mirror the knight when moving to the opposite side.
-	if visual_sprite and absf(facing.x) > 0.15:
+func _process(delta: float) -> void:
+	animation_clock += delta
+	if visual_sprite == null:
+		return
+	if absf(facing.x) > 0.15:
 		visual_sprite.flip_h = facing.x < 0.0
+	var bob: float = 0.0
+	var lean: float = 0.0
+	var squash: float = 1.0
+	if is_moving and velocity.length() > 8.0:
+		bob = absf(sin(step_phase)) * 3.2
+		lean = sin(step_phase) * 0.035
+		squash = 1.0 + cos(step_phase * 2.0) * 0.012
+	else:
+		bob = sin(animation_clock * 1.8) * 0.7
+		lean = sin(animation_clock * 1.2) * 0.008
+	visual_sprite.position = base_sprite_position + Vector2(0.0, -bob)
+	visual_sprite.rotation = lean
+	visual_sprite.scale = Vector2(0.68 / squash, 0.68 * squash)
