@@ -246,6 +246,10 @@ stick.addEventListener('pointerup',releaseJoy);stick.addEventListener('pointerca
 function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),raw=Math.hypot(dx,dy),len=Math.min(38,raw),a=Math.atan2(dy,dx),mag=raw<5?0:len/38;joy.x=Math.cos(a)*mag;joy.z=Math.sin(a)*mag;nub.style.transform='translate('+joy.x*38+'px,'+joy.z*38+'px)'}
 // Third-person camera yaw follows the knight automatically; no manual look control.
 let cameraYaw=0;
+let cameraDistance=6.76;
+const cameraRaycaster=new THREE.Raycaster();
+const cameraBoomDirection=new THREE.Vector3();
+const desiredCameraPosition=new THREE.Vector3();
 document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Камера автоматически следует за рыцарем. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32))return true;return forestColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)}
 
@@ -278,18 +282,35 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
    cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
    hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
-   // Constant-radius third-person orbit: smooth rotation, fixed distance.
+   // Third-person orbit with collision-aware camera boom.
    const targetYaw=hero.rotation.y-Math.PI;
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
    cameraYaw+=yawDelta*(1-Math.exp(-5.5*dt));
    const target=new THREE.Vector3(hero.position.x,1.32,hero.position.z);
    const distance=6.35, cameraHeight=3.65;
-   camera.position.set(
+   desiredCameraPosition.set(
      hero.position.x+Math.sin(cameraYaw)*distance,
      hero.position.y+cameraHeight,
      hero.position.z+Math.cos(cameraYaw)*distance
    );
+   cameraBoomDirection.copy(desiredCameraPosition).sub(target);
+   const boomLength=cameraBoomDirection.length();
+   cameraBoomDirection.normalize();
+   cameraRaycaster.set(target,cameraBoomDirection);
+   cameraRaycaster.near=.35;
+   cameraRaycaster.far=boomLength;
+   const hits=cameraRaycaster.intersectObjects(scene.children,true);
+   let obstructionDistance=boomLength;
+   for(const hit of hits){
+     let node=hit.object, belongsToHero=false;
+     while(node){if(node===hero){belongsToHero=true;break;}node=node.parent;}
+     if(!belongsToHero&&hit.distance>0.35){obstructionDistance=hit.distance;break;}
+   }
+   const safeDistance=Math.max(1.0,Math.min(boomLength,obstructionDistance-.32));
+   const response=safeDistance<cameraDistance?16:4.2;
+   cameraDistance+=(safeDistance-cameraDistance)*(1-Math.exp(-response*dt));
+   camera.position.copy(target).addScaledVector(cameraBoomDirection,cameraDistance);
    camera.lookAt(target);
    renderer.render(scene,camera);
  }
