@@ -211,9 +211,10 @@ func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	tree.add_child(shadow)
 	# Imported Kenney CC0 pixel-art forest sprites, sliced from the original atlas.
 	var variant := int(absf(at.x * 0.37 + at.y * 0.61)) % 3
+	var tree_regions := [96, 128, 192]
 	var atlas := AtlasTexture.new()
 	atlas.atlas = FOREST_TILESET
-	atlas.region = Rect2(64 + variant * 64, 0, 32, 64)
+	atlas.region = Rect2(tree_regions[variant], 0, 32, 64)
 	var sprite := Sprite2D.new()
 	sprite.texture = atlas
 	sprite.position = Vector2(0, -109 * scale_factor)
