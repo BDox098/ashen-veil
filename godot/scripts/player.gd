@@ -29,8 +29,8 @@ func _ready() -> void:
 	# Illustrated knight sprite replaces the temporary polygon-built figure.
 	visual_sprite = Sprite2D.new()
 	visual_sprite.texture = preload("res://art/ashen_knight.svg")
-	visual_sprite.position = Vector2(0, -25)
-	visual_sprite.scale = Vector2(0.38, 0.38)
+	visual_sprite.position = Vector2(0, -34)
+	visual_sprite.scale = Vector2(0.52, 0.52)
 	visual_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	visual_sprite.z_index = 1
 	add_child(visual_sprite)
