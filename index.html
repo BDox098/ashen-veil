@@ -570,6 +570,66 @@ function drawCityBase(){
    R(b.x+8,b.y+6,b.w-16,3,'#c9a45c');g.font='12px Georgia';g.textAlign='center';text(b.name,b.x+b.w/2,b.y-18);
    if(b.kind=='cathedral'){R(b.x+b.w/2-5,b.y-36,10,26,'#30232d');R(b.x+b.w/2-2,b.y-43,4,22,'#c9a45c')}
   }
+  // Готические скатные крыши, черепица и слуховые окна
+  for(const b of cityBuildings){
+   const cx=b.x+b.w/2, roofTop=b.y-42, roofBase=b.y+13;
+   g.save();
+   g.beginPath();g.moveTo(b.x-15,roofBase);g.lineTo(cx,roofTop);g.lineTo(b.x+b.w+15,roofBase);g.closePath();
+   const rg=g.createLinearGradient(cx,roofTop,cx,roofBase);rg.addColorStop(0,'#79606a');rg.addColorStop(.48,'#493441');rg.addColorStop(1,'#211923');
+   g.fillStyle=rg;g.fill();g.strokeStyle='#17121b';g.lineWidth=4;g.stroke();
+   // Ряды отдельных черепичных пластин
+   for(let row=0;row<5;row++){
+    const yy=roofTop+10+row*8, half=(yy-roofTop)*(b.w+30)/(roofBase-roofTop)/2;
+    const left=cx-half,right=cx+half;
+    g.strokeStyle=row%2?'#b18a762b':'#d0a68a38';g.lineWidth=1;
+    g.beginPath();g.moveTo(left+3,yy);g.lineTo(right-3,yy);g.stroke();
+    for(let tx=left+8+(row%2)*7;tx<right-5;tx+=17){R(tx,yy+1,1,5,'#17121b88');R(tx+1,yy+1,5,1,'#c7a18a30')}
+   }
+   // Конёк крыши и резные края
+   g.strokeStyle='#b99a79';g.lineWidth=2;g.beginPath();g.moveTo(cx,roofTop+2);g.lineTo(b.x-10,roofBase-2);g.moveTo(cx,roofTop+2);g.lineTo(b.x+b.w+10,roofBase-2);g.stroke();
+   for(const ex of [b.x-12,b.x+b.w+12]){R(ex-2,roofBase-7,4,13,'#17121b');O(ex,roofBase-10,3,'#b18a62');}
+   // Слуховые окна с тёплым светом
+   for(let k=0;k<Math.max(1,Math.floor(b.w/125));k++){
+    const wx=b.x+b.w*(k+1)/(Math.max(1,Math.floor(b.w/125))+1),wy=b.y-9;
+    R(wx-8,wy-8,16,19,'#17131d');R(wx-5,wy-5,10,14,'#d59b55');R(wx-1,wy-5,2,14,'#49313a');
+    g.beginPath();g.moveTo(wx-8,wy-7);g.lineTo(wx,wy-17);g.lineTo(wx+8,wy-7);g.closePath();g.fillStyle='#30222e';g.fill();
+    glow(wx,wy,18,'#ffb45c35');
+   }
+   // Каменные контрфорсы по углам фасада
+   for(const bx of [b.x+8,b.x+b.w-14]){
+    R(bx,b.y+18,7,b.h-28,'#30242b');R(bx-2,b.y+22,11,4,'#a88a70');R(bx-1,b.y+b.h-15,9,3,'#b0957b55');
+   }
+   // Оконные переплёты и свет за стеклом
+   for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){
+    R(wx+8,b.y+39,2,20,'#d5bb8a');R(wx+3,b.y+48,12,2,'#d5bb8a');
+    glow(wx+9,b.y+51,28,'#ffc16a30');
+   }
+   // Кованые водостоки и цепи
+   R(b.x-5,b.y+10,3,b.h-5,'#211923');R(b.x-7,b.y+b.h-2,7,3,'#80634e');
+   if(b.kind==='cathedral'){
+    // Две башни собора и высокий центральный шпиль
+    for(const tx of [b.x+18,b.x+b.w-24]){
+     R(tx-7,b.y-57,14,62,'#342638');R(tx-4,b.y-51,8,50,'#594354');
+     g.beginPath();g.moveTo(tx-11,b.y-55);g.lineTo(tx,b.y-82);g.lineTo(tx+11,b.y-55);g.closePath();g.fillStyle='#201824';g.fill();
+     R(tx-1,b.y-80,2,12,'#c9a45c');O(tx,b.y-83,3,'#e5bd70');glow(tx,b.y-53,20,'#d7a45c30');
+     R(tx-3,b.y-32,6,17,'#17131b');R(tx-1,b.y-30,2,13,'#d4a65f');
+    }
+    g.beginPath();g.moveTo(cx-13,b.y-12);g.lineTo(cx,b.y-29);g.lineTo(cx+13,b.y-12);g.closePath();g.fillStyle='#251c2b';g.fill();
+    O(cx,b.y-8,9,'#17131b');O(cx,b.y-8,6,'#a77b60');O(cx,b.y-8,3,'#e1bd7c');glow(cx,b.y-8,32,'#d7a45c35');
+   }
+   g.restore();
+  }
+  // Фонари с металлическими стойками, стеклом и направленным светом
+  for(const [lx,ly] of [[90,394],[280,394],[470,394],[660,394],[850,394],[1040,394],[1230,394],[1420,394],[425,80],[425,260],[425,620],[425,800],[425,980]]){
+   R(lx-2,ly+2,5,34,'#17131b');R(lx-1,ly+3,2,30,'#766052');R(lx-7,ly-7,14,3,'#211923');
+   R(lx-6,ly-15,12,10,'#30232c');R(lx-4,ly-13,8,7,'#ffc16b');R(lx-8,ly-17,16,3,'#9b7952');
+   O(lx,ly-9,3,'#ffe0a0');glow(lx,ly-9,34,'#ffad4d45');
+  }
+  // Каменные ступени и тёплые пятна света у входов
+  for(const b of cityBuildings){
+   for(let n=0;n<3;n++){R(b.doorX-19-n*3,b.doorY+7+n*5,38+n*6,3,n===0?'#9b8374':'#66565a');}
+   glow(b.doorX,b.doorY-4,42,'#e5a65b20');
+  }
   // Деревья и скамьи
   for(const [x,y] of [[120,250],[500,250],[900,250],[1400,350],[180,850],[700,900],[1370,780],[900,1000]]){O(x,y+12,18,'#211b23');O(x,y,17,'#243b32');O(x-6,y-7,8,'#38523c');O(x+7,y-4,7,'#4a6243')}
   for(const [x,y] of [[350,470],[870,470],[930,530],[530,760]]){R(x-20,y-3,40,7,'#49302a');R(x-17,y+4,4,9,'#211b20');R(x+13,y+4,4,9,'#211b20')}
