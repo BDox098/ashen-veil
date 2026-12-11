@@ -432,7 +432,7 @@ const cityBuildings=[
 // Деревья Вальдхейма: общие координаты для отрисовки и коллизий.
 // Размещены вне главных улиц и входов в здания.
 const CITY_TREES=[
- [85,165],[500,175],[930,105],[1450,180],
+ [85,165],[625,175],[930,105],[1450,180],
  [105,650],[700,690],[1450,720],
  [180,980],[760,1010],[1390,1015],[880,330],[1500,390]
 ];
@@ -892,12 +892,36 @@ function drawCityBase(){
   if(state=='city'){
    for(const b of cityBuildings){
     if(p.x>b.x-22&&p.x<b.x+b.w+22&&p.y<b.y+b.h+14){
-     const cx=b.x+b.w/2,rt=b.y-42,rb=b.y+13;
-     g.save();g.beginPath();g.moveTo(b.x-15,rb);g.lineTo(cx,rt);g.lineTo(b.x+b.w+15,rb);g.closePath();
-     const shade=g.createLinearGradient(cx,rt,cx,rb);shade.addColorStop(0,'#79606a');shade.addColorStop(.5,'#493441');shade.addColorStop(1,'#211923');
-     g.fillStyle=shade;g.fill();g.strokeStyle='#17121b';g.lineWidth=4;g.stroke();
-     for(let row=0;row<5;row++){const yy=rt+10+row*8,half=(yy-rt)*(b.w+30)/(rb-rt)/2;g.strokeStyle='#d0a68a38';g.lineWidth=1;g.beginPath();g.moveTo(cx-half+3,yy);g.lineTo(cx+half-3,yy);g.stroke()}
+     const cx=b.x+b.w/2,rt=b.kind==='tavern'?b.y-61:b.y-42,rb=b.y+(b.kind==='tavern'?17:13);
+     const left=b.x-(b.kind==='tavern'?22:15),right=b.x+b.w+(b.kind==='tavern'?22:15);
+     g.save();
+     // Точная форма кровли повторяет основной рендер, включая высокий конёк таверны.
+     g.beginPath();g.moveTo(cx,rt);g.lineTo(right,rb);g.lineTo(left,rb);g.closePath();g.clip();
+     const shade=g.createLinearGradient(cx,rt,cx,rb);
+     shade.addColorStop(0,b.kind==='tavern'?'#927783':'#79606a');
+     shade.addColorStop(.48,b.kind==='tavern'?'#594352':'#493441');
+     shade.addColorStop(1,'#211923');
+     g.fillStyle=shade;g.fillRect(left,rt,right-left,rb-rt);
+     if(b.kind==='tavern'){
+      // Повторяем разделение светлого и теневого скатов, чтобы крыша не "прыгала"
+      // по форме при приближении героя к фасаду.
+      g.beginPath();g.moveTo(cx,rt);g.lineTo(right,rb);g.lineTo(cx,rb);g.closePath();
+      const dark=g.createLinearGradient(cx,rt,right,rb);dark.addColorStop(0,'#21192522');dark.addColorStop(.6,'#17131f77');dark.addColorStop(1,'#090811dd');g.fillStyle=dark;g.fill();
+     }
+     for(let row=0;row<(b.kind==='tavern'?10:5);row++){
+      const step=b.kind==='tavern'?6.8:8,yy=rt+(b.kind==='tavern'?8:10)+row*step;
+      const half=((yy-rt)/(rb-rt))*((right-left)/2);
+      g.strokeStyle=row%2?'#d1b3a34d':'#0c0a1299';g.lineWidth=1;
+      g.beginPath();g.moveTo(cx-half+3,yy);g.lineTo(cx+half-3,yy);g.stroke();
+      for(let tx=cx-half+8+(row%2)*6;tx<cx+half-5;tx+=b.kind==='tavern'?12:17){
+       R(tx,yy+1,b.kind==='tavern'?9:5,1,'#c7a18a38');
+      }
+     }
      g.restore();
+     // Карниз и тёмная нижняя кромка остаются видимыми при перекрытии героя.
+     g.strokeStyle='#17121b';g.lineWidth=b.kind==='tavern'?8:6;
+     g.beginPath();g.moveTo(left,rb+1);g.lineTo(right,rb+1);g.stroke();
+     g.strokeStyle='#9b7966';g.lineWidth=2;g.beginPath();g.moveTo(left+2,rb-2);g.lineTo(right-2,rb-2);g.stroke();
     }
    }
   }
