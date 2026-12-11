@@ -655,6 +655,38 @@ function drawCityBase(){
    }
    g.restore();
   }
+  // Особый детализированный фасад таверны «Слепой ворон».
+  {
+   const b=cityBuildings.find(v=>v.kind==='tavern'),x=b.x,y=b.y,w=b.w,h=b.h,cx=x+w/2;
+   R(x-5,y+5,w+10,h+5,'#120f16aa');
+   R(x-3,y+76,w+6,53,'#342b30');R(x,y+81,w,44,'#514047');
+   for(let row=0;row<5;row++)for(let col=0;col<9;col++){const bx=x+3+col*21+(row%2)*7,by=y+82+row*9;R(bx,by,17,6,(row+col)%3?'#69534d':'#796057');R(bx+2,by+1,12,1,'#a1846d55')}
+   const wall=g.createLinearGradient(x,y,x+w,y+h);wall.addColorStop(0,'#a18a70');wall.addColorStop(.45,'#796653');wall.addColorStop(1,'#493d3c');
+   R(x+5,y+9,w-10,h-18,wall);R(x+10,y+13,w-20,4,'#c0a27e');R(x+10,y+17,4,h-35,'#38282b');R(x+w-14,y+17,4,h-35,'#38282b');R(cx-2,y+17,4,h-36,'#3b292c');R(x+12,y+65,w-24,5,'#35262a');
+   g.strokeStyle='#38262a';g.lineWidth=5;g.beginPath();g.moveTo(x+14,y+22);g.lineTo(x+54,y+63);g.moveTo(x+w-14,y+22);g.lineTo(x+w-54,y+63);g.stroke();
+   g.strokeStyle='#b18b67';g.lineWidth=1;g.beginPath();g.moveTo(x+14,y+20);g.lineTo(x+54,y+61);g.moveTo(x+w-14,y+20);g.lineTo(x+w-54,y+61);g.stroke();
+   for(const wx of [x+29,x+w-47]){
+    R(wx-3,y+29,25,39,'#211821');R(wx,y+32,19,33,'#d39a55');R(wx+2,y+34,15,29,'#e6b96f');R(wx+2,y+34,7,29,'#f7d28a');R(wx+9,y+34,8,29,'#9b6045');
+    R(wx+8,y+33,2,31,'#38262d');R(wx+1,y+48,17,3,'#38262d');R(wx-2,y+29,23,3,'#34232b');R(wx-1,y+66,21,3,'#34232b');glow(wx+9,y+49,34,'#ffb65b55');
+   }
+   R(cx-19,y+66,38,64,'#211720');R(cx-16,y+69,32,61,'#573a36');R(cx-13,y+72,26,58,'#68463b');R(cx-1,y+72,2,58,'#2d2026');
+   for(let yy=y+79;yy<y+126;yy+=10)R(cx-13,yy,26,1,'#b18a6044');
+   R(cx-17,y+67,34,4,'#b18a62');R(cx-21,y+63,42,4,'#33242c');O(cx+10,y+100,2,'#e4b85e');
+   R(cx-43,y+8,86,20,'#211820');R(cx-40,y+10,80,16,'#573a35');R(cx-37,y+12,74,2,'#c5a06c');R(cx-37,y+22,74,2,'#2a1c24');
+   g.font='bold 8px Georgia';g.textAlign='center';g.fillStyle='#f0d2a0';text('СЛЕПОЙ ВОРОН',cx,y+21);
+   O(cx+49,y+17,5,'#111018');O(cx+54,y+14,3,'#17131b');R(cx+52,y+15,7,2,'#c29a60');R(cx-48,y+5,2,11,'#30232a');R(cx+46,y+5,2,11,'#30232a');
+   R(x+20,y+70,w-40,5,'#30212a');R(x+22,y+75,w-44,10,'#762f3b');
+   for(let ax=x+24;ax<x+w-25;ax+=14){R(ax,y+75,7,10,'#b18a62');R(ax+7,y+75,7,10,'#632b38');g.beginPath();g.moveTo(ax,y+84);g.lineTo(ax+7,y+91);g.lineTo(ax+14,y+84);g.closePath();g.fillStyle='#6b2937';g.fill()}
+   g.beginPath();g.moveTo(x-13,y+14);g.lineTo(cx,y-48);g.lineTo(x+w+13,y+14);g.closePath();
+   const roof=g.createLinearGradient(cx,y-48,cx,y+14);roof.addColorStop(0,'#87727a');roof.addColorStop(.4,'#51404c');roof.addColorStop(1,'#29212d');g.fillStyle=roof;g.fill();g.strokeStyle='#17131d';g.lineWidth=5;g.stroke();
+   for(let rr=0;rr<7;rr++){const yy=y-39+rr*8,half=(yy-(y-48))*(w+26)/62;g.strokeStyle=rr%2?'#c2a08a55':'#17131d99';g.lineWidth=1;g.beginPath();g.moveTo(cx-half+3,yy);g.lineTo(cx+half-3,yy);g.stroke();for(let tx=cx-half+8+(rr%2)*7;tx<cx+half-5;tx+=13){R(tx,yy+1,7,4,rr%2?'#725662':'#3b303e');R(tx,yy+1,6,1,'#c0a08a44')}}
+   g.strokeStyle='#b89a7b';g.lineWidth=2;g.beginPath();g.moveTo(cx,y-45);g.lineTo(x-11,y+12);g.moveTo(cx,y-45);g.lineTo(x+w+11,y+12);g.stroke();
+   R(cx-12,y-27,24,24,'#211821');R(cx-8,y-23,16,19,'#9b6045');R(cx-5,y-20,10,16,'#ffc16b');R(cx-1,y-23,2,19,'#382630');glow(cx,y-12,27,'#ffad4d66');
+   R(x+w-30,y-56,15,31,'#30242d');R(x+w-27,y-53,9,26,'#59424a');R(x+w-31,y-57,17,4,'#b18a62');R(x+w-24,y-66,2,11,'#b99a79');R(x+w-30,y-64,14,2,'#b99a79');O(x+w-23,y-68,2,'#e2bd78');
+   for(const lx of [x+14,x+w-14]){R(lx-1,y+51,2,17,'#211820');R(lx-5,y+49,10,2,'#b18a62');R(lx-4,y+41,8,8,'#382630');R(lx-2,y+43,4,4,'#ffd18a');glow(lx,y+46,25,'#ffad4d66')}
+   for(const bx of [x-13,x+w-4]){R(bx,y+101,19,25,'#39272a');R(bx+3,y+103,13,21,'#79503a');R(bx+1,y+106,17,2,'#b18a62');R(bx+1,y+120,17,2,'#b18a62')}
+   R(x+29,y+108,22,17,'#57402f');R(x+31,y+110,18,13,'#806044');R(x+30,y+115,20,2,'#30232a');R(cx-31,y+132,62,2,'#a4a0a044');R(cx-18,y+135,36,1,'#d0bfa044');
+  }
   // Фонари с металлическими стойками, стеклом и направленным светом
   for(const [lx,ly] of [[90,394],[280,394],[470,394],[660,394],[850,394],[1040,394],[1230,394],[1420,394],[425,80],[425,260],[425,620],[425,800],[425,980]]){
    R(lx-2,ly+2,5,34,'#17131b');R(lx-1,ly+3,2,30,'#766052');R(lx-7,ly-7,14,3,'#211923');
@@ -706,6 +738,8 @@ function drawCityBase(){
   const cityStep=p.moving?Math.round(Math.sin(time*18)*1.2):0;
   E(p.x,p.y+10,10);cape();
   sprite(3,p.x,p.y+10+cityStep,1.85,p.fx<0,p.safe>0&&Math.floor(time*16)%2,p.moving);
+  // Меч Альрика снова виден в городе — используется штатный клинок боевой сцены.
+  sword();
   g.restore();
  }else{
   // Интерьер здания
