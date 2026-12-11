@@ -152,7 +152,7 @@ func _make_fog_texture() -> Texture2D:
 			var d := p.length()
 			# Stepped alpha keeps fog consistent with the low-resolution pixel grid.
 			var raw_alpha := pow(maxf(0.0, 1.0 - d), 1.7) * 0.42
-			var alpha := round(raw_alpha * 5.0) / 5.0
+			var alpha: float = round(raw_alpha * 5.0) / 5.0
 			image.set_pixel(x, y, Color(0.72, 0.76, 0.80, alpha))
 	return ImageTexture.create_from_image(image)
 
@@ -386,7 +386,7 @@ func _make_light_texture() -> Texture2D:
 			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
 			var raw_alpha := pow(maxf(0.0, 1.0 - d), 2.4) * 0.75
 			# Four broad light steps avoid a soft, modern bloom look.
-			var a := round(raw_alpha * 4.0) / 4.0
+			var a: float = round(raw_alpha * 4.0) / 4.0
 			image.set_pixel(x, y, Color(1.0, 0.72, 0.42, a))
 	return ImageTexture.create_from_image(image)
 
