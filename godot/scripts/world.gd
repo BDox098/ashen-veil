@@ -472,6 +472,25 @@ func _build_graveyard() -> void:
 	_add_gravestone(_iso(-790, -300), 0.66, 11.0)
 	_add_gravestone(_iso(-960, -160), 0.82, -6.0)
 	_add_gravestone(_iso(-1130, -80), 0.70, 5.0)
+	var boundary := Line2D.new()
+	boundary.points = PackedVector2Array([
+		_iso(-1190, -500), _iso(-820, -500), _iso(-735, -250),
+		_iso(-790, -40), _iso(-1160, -20), _iso(-1240, -250),
+		_iso(-1190, -500)
+	])
+	boundary.width = 4.0
+	boundary.default_color = Color("#37342e")
+	boundary.z_index = -1
+	add_child(boundary)
+	for logical in [Vector2(-1190, -500), Vector2(-820, -500), Vector2(-735, -250), Vector2(-790, -40), Vector2(-1160, -20), Vector2(-1240, -250)]:
+		var post := Polygon2D.new()
+		post.position = _iso(logical.x, logical.y)
+		post.polygon = PackedVector2Array([
+			Vector2(-3, 0), Vector2(-2, -19), Vector2(3, -21), Vector2(4, 0)
+		])
+		post.color = Color("#49453b")
+		post.z_index = 0
+		add_child(post)
 
 func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	var grave := Node2D.new()
@@ -695,7 +714,7 @@ func _build_abandoned_stall() -> void:
 
 func _build_pilgrim() -> void:
 	var pilgrim := Node2D.new()
-	pilgrim.position = _iso(520, 260)
+	pilgrim.position = _iso(620, 320)
 	pilgrim.z_index = 0
 	add_child(pilgrim)
 	_add_circle_obstacle(pilgrim, 8.0)
@@ -729,11 +748,14 @@ func _build_pilgrim() -> void:
 	])
 	face.color = Color("#9b876e")
 	pilgrim.add_child(face)
-	var staff := Line2D.new()
-	staff.points = PackedVector2Array([Vector2(12, -30), Vector2(14, 4)])
-	staff.width = 2.0
-	staff.default_color = Color("#574532")
-	pilgrim.add_child(staff)
+	var satchel := Polygon2D.new()
+	satchel.position = Vector2(-9, -15)
+	satchel.polygon = PackedVector2Array([
+		Vector2(-5, -5), Vector2(4, -7), Vector2(7, 5),
+		Vector2(-4, 7)
+	])
+	satchel.color = Color("#67533c")
+	pilgrim.add_child(satchel)
 	var name_label := Label.new()
 	name_label.text = "ПАЛОМНИК"
 	name_label.position = Vector2(-29, -61)
@@ -864,7 +886,7 @@ func _register_location_interactions() -> void:
 		{"id": "chapel", "name": "Разрушенная часовня", "position": _iso(-760, -560)},
 		{"id": "house", "name": "Пепелище у дома", "position": _iso(280, -110)},
 		{"id": "memorial", "name": "Камень памяти", "position": _iso(440, 230)},
-		{"id": "pilgrim", "name": "Старый паломник", "position": _iso(520, 260)},
+		{"id": "pilgrim", "name": "Старый паломник", "position": _iso(620, 320)},
 		{"id": "stall", "name": "Заброшенная лавка", "position": _iso(100, -200)}
 	]
 
