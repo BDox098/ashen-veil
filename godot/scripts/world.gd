@@ -65,6 +65,7 @@ func _ready() -> void:
 	_register_location_interactions()
 	_build_quest_marker()
 	_build_rubble()
+	_build_environment_details()
 
 # Logical map coordinates are projected onto an isometric 2:1 plane.
 func _iso(x: float, y: float) -> Vector2:
@@ -949,6 +950,179 @@ func _interact() -> void:
 	dialogue_label.visible = true
 	if dialogue_panel_node:
 		dialogue_panel_node.visible = true
+
+
+func _build_environment_details() -> void:
+	# A final environmental pass: landmarks, weathering and readable foreground
+	# silhouettes make the clearing feel inhabited long before the player arrived.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 604211
+
+	# Broken low walls frame the abandoned settlement and guide the eye toward
+	# the open routes. Their gaps are intentional so they never become barriers.
+	var wall_runs := [
+		[Vector2(-610, 190), Vector2(-390, 240), 7],
+		[Vector2(520, -300), Vector2(760, -250), 6],
+		[Vector2(-1160, 170), Vector2(-980, 230), 5]
+	]
+	for run in wall_runs:
+		var a: Vector2 = run[0]
+		var b: Vector2 = run[1]
+		var count: int = run[2]
+		for i in range(count):
+			if i == 2 or (i == 4 and count > 5):
+				continue
+			var t := float(i) / float(count - 1)
+			var logical: Vector2 = a.lerp(b, t)
+			var block := Node2D.new()
+			block.position = _iso(logical.x, logical.y)
+			block.z_index = 0
+			add_child(block)
+			var w := rng.randf_range(11.0, 17.0)
+			var h := rng.randf_range(5.0, 9.0)
+			_add_diamond(block, Vector2(2, 4), Vector2(w + 2, h + 2), Color(0.0, 0.0, 0.0, 0.35))
+			var stone := Polygon2D.new()
+			stone.polygon = PackedVector2Array([
+				Vector2(-w, 0), Vector2(-w * 0.72, -h),
+				Vector2(w * 0.65, -h * 0.8), Vector2(w, 0),
+				Vector2(w * 0.72, h * 0.45), Vector2(-w * 0.7, h * 0.5)
+			])
+			stone.color = [Color("#45463f"), Color("#383d39"), Color("#555044")][rng.randi_range(0, 2)]
+			block.add_child(stone)
+			var crack := Line2D.new()
+			crack.points = PackedVector2Array([Vector2(-2, -h + 1), Vector2(1, -2), Vector2(-1, 1)])
+			crack.width = 1.0
+			crack.default_color = Color("#252b28", 0.8)
+			block.add_child(crack)
+
+	# Fallen trunks and snapped stumps add a second, lower silhouette layer.
+	_add_fallen_trunk(_iso(-1120, 80), 0.92, -0.22)
+	_add_fallen_trunk(_iso(1080, 520), 1.12, 0.18)
+	_add_fallen_trunk(_iso(860, -520), 0.78, -0.12)
+	for logical in [Vector2(-1280, -360), Vector2(-690, 590), Vector2(1120, -300), Vector2(1320, 180), Vector2(650, 720)]:
+		_add_stump(_iso(logical.x, logical.y), rng.randf_range(0.72, 1.18))
+
+	# Weathered standing stones act as distant, memorable navigation markers.
+	_add_waystone(_iso(-1280, -610), 0.88)
+	_add_waystone(_iso(1260, 610), 1.05)
+	_add_waystone(_iso(1010, -660), 0.72)
+
+	# Scorched earth and shallow, cold puddles break up broad flat ground.
+	for i in range(24):
+		var logical := Vector2(rng.randf_range(-1260.0, 1260.0), rng.randf_range(-690.0, 690.0))
+		if absf(logical.x) < 480.0 and absf(logical.y) < 330.0:
+			continue
+		var scar := Polygon2D.new()
+		var center := _iso(logical.x, logical.y)
+		var rx := rng.randf_range(8.0, 22.0)
+		var ry := rng.randf_range(3.0, 7.0)
+		scar.position = center
+		scar.polygon = PackedVector2Array([
+			Vector2(-rx, 0), Vector2(-rx * 0.45, -ry),
+			Vector2(rx * 0.65, -ry * 0.7), Vector2(rx, 0),
+			Vector2(rx * 0.3, ry), Vector2(-rx * 0.7, ry * 0.6)
+		])
+		scar.color = Color("#252a26", rng.randf_range(0.18, 0.34))
+		scar.z_index = -86
+		add_child(scar)
+
+	for logical in [Vector2(-620, -420), Vector2(560, 510), Vector2(1160, -120), Vector2(-1260, 480)]:
+		var pool := Polygon2D.new()
+		pool.position = _iso(logical.x, logical.y)
+		pool.polygon = PackedVector2Array([
+			Vector2(-20, 0), Vector2(-10, -5), Vector2(13, -4),
+			Vector2(22, 0), Vector2(8, 5), Vector2(-13, 4)
+		])
+		pool.color = Color("#202b2c", 0.58)
+		pool.z_index = -85
+		add_child(pool)
+		var glint := Line2D.new()
+		glint.points = PackedVector2Array([Vector2(-8, -1), Vector2(1, -2), Vector2(8, -1)])
+		glint.width = 1.0
+		glint.default_color = Color("#7d8983", 0.24)
+		pool.add_child(glint)
+
+
+func _add_fallen_trunk(at: Vector2, size: float, angle: float) -> void:
+	var trunk := Node2D.new()
+	trunk.position = at
+	trunk.rotation = angle
+	trunk.scale = Vector2.ONE * size
+	trunk.z_index = 0
+	add_child(trunk)
+	_add_diamond(trunk, Vector2(3, 5), Vector2(42, 9), Color(0.0, 0.0, 0.0, 0.42))
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([
+		Vector2(-42, -4), Vector2(-34, -10), Vector2(29, -8),
+		Vector2(43, -2), Vector2(36, 7), Vector2(-31, 8)
+	])
+	body.color = Color("#39352d")
+	trunk.add_child(body)
+	for i in range(5):
+		var bark := Line2D.new()
+		var x := -25.0 + float(i) * 12.0
+		bark.points = PackedVector2Array([Vector2(x, -6), Vector2(x + 4, 1), Vector2(x + 1, 6)])
+		bark.width = 1.4
+		bark.default_color = Color("#242923")
+		trunk.add_child(bark)
+	var end := Polygon2D.new()
+	end.position = Vector2(40, -1)
+	end.polygon = PackedVector2Array([Vector2(-4, -5), Vector2(3, -4), Vector2(5, 2), Vector2(-2, 5)])
+	end.color = Color("#71634d")
+	trunk.add_child(end)
+
+
+func _add_stump(at: Vector2, size: float) -> void:
+	var stump := Node2D.new()
+	stump.position = at
+	stump.scale = Vector2.ONE * size
+	stump.z_index = 0
+	add_child(stump)
+	_add_diamond(stump, Vector2(2, 4), Vector2(12, 5), Color(0.0, 0.0, 0.0, 0.4))
+	var base := Polygon2D.new()
+	base.polygon = PackedVector2Array([
+		Vector2(-9, 0), Vector2(-7, -15), Vector2(-3, -19),
+		Vector2(6, -17), Vector2(9, 0), Vector2(5, 3), Vector2(-6, 3)
+	])
+	base.color = Color("#39362e")
+	stump.add_child(base)
+	var cut := Polygon2D.new()
+	cut.position = Vector2(0, -17)
+	cut.polygon = PackedVector2Array([
+		Vector2(-6, 0), Vector2(-3, -3), Vector2(4, -3),
+		Vector2(7, 0), Vector2(3, 3), Vector2(-4, 3)
+	])
+	cut.color = Color("#75664f")
+	stump.add_child(cut)
+
+
+func _add_waystone(at: Vector2, size: float) -> void:
+	var marker := Node2D.new()
+	marker.position = at
+	marker.scale = Vector2.ONE * size
+	marker.z_index = 0
+	add_child(marker)
+	_add_diamond(marker, Vector2(3, 5), Vector2(17, 7), Color(0.0, 0.0, 0.0, 0.45))
+	var stone := Polygon2D.new()
+	stone.polygon = PackedVector2Array([
+		Vector2(-10, 0), Vector2(-9, -34), Vector2(-4, -43),
+		Vector2(5, -40), Vector2(11, -30), Vector2(9, 0),
+		Vector2(2, 4), Vector2(-7, 3)
+	])
+	stone.color = Color("#55564e")
+	marker.add_child(stone)
+	var face := Polygon2D.new()
+	face.polygon = PackedVector2Array([
+		Vector2(-5, -30), Vector2(-2, -36), Vector2(4, -34),
+		Vector2(5, -5), Vector2(-3, -4)
+	])
+	face.color = Color("#777365", 0.72)
+	marker.add_child(face)
+	var rune := Line2D.new()
+	rune.points = PackedVector2Array([Vector2(0, -28), Vector2(-3, -21), Vector2(2, -16), Vector2(-1, -9)])
+	rune.width = 1.5
+	rune.default_color = Color("#292f2b")
+	marker.add_child(rune)
 
 func _build_rubble() -> void:
 	# Small, irregular debris clusters break up the empty ground around ruined structures.
