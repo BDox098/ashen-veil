@@ -278,25 +278,18 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
    cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
    hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
-   // Third-person camera boom: smooth yaw plus a critically damped position spring.
+   // Constant-radius third-person orbit: smooth rotation, fixed distance.
    const targetYaw=hero.rotation.y-Math.PI;
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
    cameraYaw+=yawDelta*(1-Math.exp(-5.5*dt));
    const target=new THREE.Vector3(hero.position.x,1.32,hero.position.z);
    const distance=6.35, cameraHeight=3.65;
-   const desiredCamera=new THREE.Vector3(
+   camera.position.set(
      hero.position.x+Math.sin(cameraYaw)*distance,
      hero.position.y+cameraHeight,
      hero.position.z+Math.cos(cameraYaw)*distance
    );
-   if(!window.__ashenCamVelocity)window.__ashenCamVelocity=new THREE.Vector3();
-   const camVelocity=window.__ashenCamVelocity;
-   const spring=15.0;
-   const offset=desiredCamera.clone().sub(camera.position);
-   camVelocity.addScaledVector(offset,spring*spring*dt);
-   camVelocity.multiplyScalar(Math.exp(-2*spring*dt));
-   camera.position.addScaledVector(camVelocity,dt);
    camera.lookAt(target);
    renderer.render(scene,camera);
  }
