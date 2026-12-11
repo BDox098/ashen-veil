@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="31"/><feColorMatrix values=".22 0 0 0 .08 .0 .22 0 0 .09 0 0 .18 0 .08 0 0 0 .32 0"/></filter>
+ <pattern id="cracks" width="128" height="112" patternUnits="userSpaceOnUse">
+  <path d="M12 8l9 15-5 12 13 13-7 14 15 13M91 2l-8 18 11 11-8 16 15 12-5 21M48 82l-9 12 7 11-8 13" fill="none" stroke="#101714" stroke-width="2" opacity=".65"/>
+  <path d="M18 40l12 8m61-20l-8 8m-43 68l9-5" stroke="#777365" stroke-width="2" opacity=".2"/>
+ </pattern>
+</defs>
+<rect width="512" height="512" fill="#292e29"/>
+<path d="M0 72Q65 48 125 82T252 69T390 84T512 61V190Q432 214 362 182T224 202T88 180T0 204Z" fill="#34382f" opacity=".6"/>
+<path d="M0 300Q80 267 150 309T286 290T422 318T512 284V512H0Z" fill="#202823" opacity=".65"/>
+<g fill="#4a493e" opacity=".55">
+<path d="M23 118l32-12 24 13-8 18-34 7zM177 54l28-9 19 15-13 18-31-5zM337 143l36-14 25 19-16 17-39-5zM431 372l34-12 20 17-18 20-31-8zM103 403l29-15 24 18-12 22-33-4zM262 248l22-8 18 15-13 18-28-7z"/>
+</g>
+<g fill="#111a16" opacity=".72">
+<path d="M55 222l17-9 11 7-8 12-20 2zM211 176l21-12 12 10-10 15-22-3zM386 247l18-11 13 8-7 15-21 1zM154 333l18-8 15 11-12 13-20-4zM302 451l23-12 16 13-10 17-25-5z"/>
+</g>
+<g fill="none" stroke="#6b6959" stroke-width="3" opacity=".32">
+<path d="M32 281l24-8 17 10m91-196l18-9 13 5m151 110l19-9 15 8m-264 193l23-11 14 8m175 83l19-8 12 7"/>
+</g>
+<rect width="512" height="512" filter="url(#grain)" opacity=".42"/>
+<rect width="512" height="512" fill="url(#cracks)" opacity=".6"/>
+</svg>
