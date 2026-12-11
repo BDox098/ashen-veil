@@ -20,6 +20,13 @@ const DEAD_TREE_TEXTURES: Array[Texture2D] = [
 var player: CharacterBody2D
 var pixel_atlas: Texture2D
 var mobile_hint: Label
+var interaction_hint: Label
+var dialogue_label: Label
+var objective_label: Label
+var interact_button: Button
+var interactables: Array[Dictionary] = []
+var nearby_interactable: Dictionary = {}
+var quest_stage := 0
 var touch_pad_script = preload("res://scripts/touch_pad.gd")
 var fog_layers: Array[Sprite2D] = []
 var brazier_lights: Array[PointLight2D] = []
@@ -34,6 +41,10 @@ func _ready() -> void:
 	if pixel_atlas == null:
 		push_error("ASHEN VEIL: pixel atlas resource is missing")
 		return
+	InputMap.add_action("interact")
+	var interact_key := InputEventKey.new()
+	interact_key.physical_keycode = KEY_E
+	InputMap.action_add_event("interact", interact_key)
 	_build_player()
 	_build_ui()
 	y_sort_enabled = true
@@ -43,6 +54,9 @@ func _ready() -> void:
 	_build_forest()
 	_build_graveyard()
 	_build_village()
+	_build_village_square()
+	_build_npc()
+	_register_location_interactions()
 	_build_rubble()
 
 # Logical map coordinates are projected onto an isometric 2:1 plane.
@@ -464,6 +478,160 @@ func _add_gravestone(at: Vector2, scale_factor: float, lean: float) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	grave.add_child(sprite)
 
+func _build_village_square() -> void:
+	# A broken paved court ties the chapel, well and surviving houses into one place.
+	var plaza := Polygon2D.new()
+	plaza.polygon = PackedVector2Array([
+		_iso(-250, -310), _iso(210, -330), _iso(360, -80),
+		_iso(210, 190), _iso(-250, 170), _iso(-390, -80)
+	])
+	plaza.color = Color("#343832")
+	plaza.z_index = -94
+	add_child(plaza)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 78112
+	for i in range(72):
+		var lx := rng.randf_range(-310.0, 300.0)
+		var ly := rng.randf_range(-300.0, 160.0)
+		var center := _iso(lx, ly)
+		var tile := Polygon2D.new()
+		var w := rng.randf_range(5.0, 13.0)
+		var h := rng.randf_range(2.5, 6.0)
+		tile.polygon = PackedVector2Array([
+			Vector2(-w, 0), Vector2(-w * 0.45, -h),
+			Vector2(w * 0.72, -h * 0.65), Vector2(w, h * 0.25),
+			Vector2(-w * 0.35, h)
+		])
+		tile.position = center
+		tile.color = [Color("#484940"), Color("#3d4039"), Color("#555247"), Color("#303731")][rng.randi_range(0, 3)]
+		tile.z_index = -92
+		add_child(tile)
+	# A low, broken curb defines the old gathering place without blocking movement.
+	for i in range(9):
+		var post := Polygon2D.new()
+		var at := _iso(-280.0 + float(i) * 67.0, 165.0)
+		post.position = at
+		post.polygon = PackedVector2Array([
+			Vector2(-5, 0), Vector2(-4, -12), Vector2(4, -14),
+			Vector2(6, 0), Vector2(0, 3)
+		])
+		post.color = Color("#4b493f")
+		post.z_index = -1
+		add_child(post)
+
+func _build_npc() -> void:
+	# The village keeper is an environmental character, not a combat actor.
+	var npc := Node2D.new()
+	npc.position = _iso(-165, -145)
+	npc.z_index = 0
+	add_child(npc)
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-13, 1), Vector2(-8, -4), Vector2(8, -4),
+		Vector2(14, 1), Vector2(7, 5), Vector2(-8, 5)
+	])
+	shadow.color = Color(0.0, 0.0, 0.0, 0.55)
+	npc.add_child(shadow)
+	var cloak := Polygon2D.new()
+	cloak.position = Vector2(0, -18)
+	cloak.polygon = PackedVector2Array([
+		Vector2(0, -23), Vector2(10, -17), Vector2(13, 2),
+		Vector2(8, 9), Vector2(-9, 9), Vector2(-13, 2), Vector2(-9, -17)
+	])
+	cloak.color = Color("#39332f")
+	npc.add_child(cloak)
+	var hood := Polygon2D.new()
+	hood.position = Vector2(0, -37)
+	hood.polygon = PackedVector2Array([
+		Vector2(-9, -2), Vector2(-5, -12), Vector2(4, -13),
+		Vector2(10, -4), Vector2(8, 7), Vector2(-8, 7)
+	])
+	hood.color = Color("#65594a")
+	npc.add_child(hood)
+	var face := Polygon2D.new()
+	face.position = Vector2(0, -35)
+	face.polygon = PackedVector2Array([
+		Vector2(-4, -3), Vector2(4, -3), Vector2(5, 4), Vector2(-5, 4)
+	])
+	face.color = Color("#a18b70")
+	npc.add_child(face)
+	var shawl := Polygon2D.new()
+	shawl.position = Vector2(0, -19)
+	shawl.polygon = PackedVector2Array([
+		Vector2(-10, -12), Vector2(0, -5), Vector2(10, -12),
+		Vector2(7, -3), Vector2(-7, -3)
+	])
+	shawl.color = Color("#75644e")
+	npc.add_child(shawl)
+	var name_label := Label.new()
+	name_label.text = "ЭЙРА"
+	name_label.position = Vector2(-20, -62)
+	name_label.add_theme_color_override("font_color", Color("#c8bda7"))
+	name_label.add_theme_font_size_override("font_size", 7)
+	npc.add_child(name_label)
+
+func _register_location_interactions() -> void:
+	interactables = [
+		{"id": "keeper", "name": "Смотрительница Эйра", "position": _iso(-165, -145)},
+		{"id": "well", "name": "Старый колодец", "position": _iso(-90, -180)},
+		{"id": "chapel", "name": "Разрушенная часовня", "position": _iso(-760, -560)},
+		{"id": "house", "name": "Пепелище у дома", "position": _iso(280, -110)},
+		{"id": "memorial", "name": "Камень памяти", "position": _iso(440, 230)}
+	]
+
+func _update_interaction_target() -> void:
+	nearby_interactable = {}
+	var nearest_distance := 72.0
+	for point in interactables:
+		var distance: float = player.global_position.distance_to(point["position"])
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearby_interactable = point
+	var can_interact := not nearby_interactable.is_empty()
+	interact_button.visible = can_interact
+	if can_interact:
+		interaction_hint.text = "E  •  " + str(nearby_interactable["name"])
+	else:
+		interaction_hint.text = "Исследуйте Пепельную Пристань"
+
+func _interact() -> void:
+	if nearby_interactable.is_empty():
+		return
+	var point_id: String = nearby_interactable["id"]
+	var message := ""
+	match point_id:
+		"keeper":
+			if quest_stage == 0:
+				message = "Эйра: «Ты пришёл не вовремя. Пепел снова падает с неба, а колодец поёт под землёй. Найди, откуда идёт этот звук»."
+				quest_stage = 1
+				objective_label.text = "ЗАДАНИЕ  •  Осмотреть старый колодец"
+			else:
+				message = "Эйра: «Не задерживайся у часовни после сумерек. Камни там помнят больше живых»."
+		"well":
+			if quest_stage <= 1:
+				message = "Вода давно ушла. На внутреннем камне выцарапан знак часовни. Под ним видны свежие следы золы."
+				quest_stage = 2
+				objective_label.text = "ЗАДАНИЕ  •  Проверить разрушенную часовню"
+			else:
+				message = "Из глубины доносится глухой звон. На поверхности воды нет — только холодный пепел."
+		"chapel":
+			if quest_stage >= 2:
+				message = "Под осыпавшейся плитой обнаруживается старая запись: «Когда последний огонь погаснет, память останется в камне»."
+				quest_stage = 3
+				objective_label.text = "ЗАДАНИЕ  •  Вернуться к Эйре"
+			else:
+				message = "Дверь часовни завалена. На камне у входа виден почти стёртый знак."
+		"house":
+			message = "В очаге лежит слой серого пепла. Среди углей сохранилась детская деревянная фигурка."
+		"memorial":
+			message = "Имена на камне почти стёрты дождём. Одно место оставлено пустым — будто кого-то ещё ждут."
+	if quest_stage == 3 and point_id == "keeper":
+		message = "Эйра долго молчит. «Значит, память ещё жива. Теперь я могу оставить деревню». Впервые за много лет она гасит фонарь."
+		quest_stage = 4
+		objective_label.text = "ЗАДАНИЕ ВЫПОЛНЕНО  •  Пепел и память"
+	dialogue_label.text = message
+	dialogue_label.visible = true
+
 func _build_rubble() -> void:
 	# Small, irregular debris clusters break up the empty ground around ruined structures.
 	var rng := RandomNumberGenerator.new()
@@ -679,17 +847,39 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	mobile_hint = Label.new()
-	mobile_hint.text = "ASHEN VEIL  •  ЗАБРОШЕННАЯ ДЕРЕВНЯ"
-	mobile_hint.position = Vector2(14, 11)
-	mobile_hint.add_theme_color_override("font_color", Color("#b7b3a8"))
+	mobile_hint.text = "ASHEN VEIL  •  ПЕПЕЛЬНАЯ ПРИСТАНЬ"
+	mobile_hint.position = Vector2(14, 10)
+	mobile_hint.add_theme_color_override("font_color", Color("#c2bba9"))
 	mobile_hint.add_theme_font_size_override("font_size", 9)
 	layer.add_child(mobile_hint)
-	var note := Label.new()
-	note.text = "ИЗОМЕТРИЧЕСКИЙ МИР • GODOT 4"
-	note.position = Vector2(14, 26)
-	note.add_theme_color_override("font_color", Color("#777d78"))
-	note.add_theme_font_size_override("font_size", 6)
-	layer.add_child(note)
+
+	objective_label = Label.new()
+	objective_label.text = "ЗАДАНИЕ  •  Поговорить со смотрительницей"
+	objective_label.position = Vector2(14, 27)
+	objective_label.size = Vector2(300, 22)
+	objective_label.add_theme_color_override("font_color", Color("#a69d87"))
+	objective_label.add_theme_font_size_override("font_size", 7)
+	layer.add_child(objective_label)
+
+	dialogue_label = Label.new()
+	dialogue_label.position = Vector2(14, 49)
+	dialogue_label.size = Vector2(330, 54)
+	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_label.add_theme_color_override("font_color", Color("#e0d9c8"))
+	dialogue_label.add_theme_font_size_override("font_size", 8)
+	dialogue_label.add_theme_color_override("font_shadow_color", Color("#090d0d"))
+	dialogue_label.add_theme_constant_override("shadow_offset_x", 1)
+	dialogue_label.add_theme_constant_override("shadow_offset_y", 1)
+	dialogue_label.visible = false
+	layer.add_child(dialogue_label)
+
+	interaction_hint = Label.new()
+	interaction_hint.position = Vector2(132, 235)
+	interaction_hint.size = Vector2(210, 20)
+	interaction_hint.add_theme_color_override("font_color", Color("#d0c7b2"))
+	interaction_hint.add_theme_font_size_override("font_size", 7)
+	layer.add_child(interaction_hint)
+
 	var pad = touch_pad_script.new()
 	pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	pad.offset_left = 15
@@ -700,8 +890,24 @@ func _build_ui() -> void:
 	layer.add_child(pad)
 	pad.move_changed.connect(Callable(player, "set_touch_input"))
 
+	interact_button = Button.new()
+	interact_button.text = "ОСМОТРЕТЬ"
+	interact_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	interact_button.offset_left = -112
+	interact_button.offset_top = -68
+	interact_button.offset_right = -14
+	interact_button.offset_bottom = -17
+	interact_button.add_theme_font_size_override("font_size", 8)
+	interact_button.modulate = Color("#d0c8b7")
+	interact_button.visible = false
+	layer.add_child(interact_button)
+	interact_button.pressed.connect(_interact)
+
 func _process(delta: float) -> void:
 	atmosphere_clock += delta
+	_update_interaction_target()
+	if Input.is_action_just_pressed("interact"):
+		_interact()
 	# Slow, subtle fog drift gives the world motion without making the camera or scene shake.
 	for i in range(fog_layers.size()):
 		var fog := fog_layers[i]
