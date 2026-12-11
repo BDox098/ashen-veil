@@ -449,6 +449,13 @@ function cityPointInPolygon(x,y,poly){
  }
  return inside;
 }
+// Проверяем не прямоугольник здания, а реальную проекцию его кровли.
+// Персонаж перекрывается только когда его опорная точка находится внутри ската.
+function cityPlayerBehindBuilding(b){
+ const foot={x:p.x,y:p.y+10};
+ const roof=cityRoofMesh(b);
+ return cityPointInPolygon(foot.x,foot.y,roof);
+}
 function cityBuildingSolidAt(px,py,b){
  const footY=py+6;
  // Крыша — только визуальная оболочка. Она не является полом или коллайдером:
@@ -946,11 +953,11 @@ function drawCityBase(){
   sprite(3,p.x,p.y+10+cityStep,1.85,p.fx<0,p.safe>0&&Math.floor(time*16)%2,p.moving);
   // Меч Альрика снова виден в городе — используется штатный клинок боевой сцены.
   sword();
-  // Слои перекрытия: если герой идёт за зданием, его кровля скрывает спрайт,
-  // как в классических top-down RPG. Впереди здания персонаж остаётся поверх.
+  // Передний слой кровли включается только внутри её треугольной проекции.
+  // За пределами ската герой остаётся видимым; перед фасадом — поверх здания.
   if(state=='city'){
    for(const b of cityBuildings){
-    if(p.x>b.x-22&&p.x<b.x+b.w+22&&p.y<b.y+b.h+14){
+    if(cityPlayerBehindBuilding(b)){
      const roofMesh=cityRoofMesh(b),cx=b.x+b.w/2;
      const rt=roofMesh[0].y,rb=roofMesh[1].y,left=roofMesh[2].x,right=roofMesh[1].x;
      g.save();
