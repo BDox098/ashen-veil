@@ -16,7 +16,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">Левый джойстик — движение. Камера автоматически держится за спиной рыцаря. WASD / стрелки на ПК.</span></div>
+<div id="hud"><b>ASHEN VEIL · WORLD SLICE</b><br>Готический дом, лесная дорога и камера за героем<br><span id="hint">Левый джойстик — движение. Перетаскивай экран, чтобы вращать камеру. WASD / стрелки на ПК.</span></div>
 <div id="stick"><div id="nub"></div></div><button id="enter">Войти</button>
 <script type="module">
 let THREE;
@@ -283,7 +283,7 @@ function cameraObstructionDistance(origin,direction,length){
 }
 const smoothedCameraTarget=new THREE.Vector3(0,1.32,8);
 const smoothedCameraPosition=new THREE.Vector3();
-document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Камера автоматически следует за рыцарем. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
+document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Перетаскивай мир для обзора. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32))return true;return forestColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)}
 
  const clock=new THREE.Clock();let walkPhase=0;
