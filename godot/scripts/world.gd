@@ -119,7 +119,7 @@ func _build_atmosphere() -> void:
 		fog.scale = Vector2.ONE * bank[1]
 		fog.modulate = Color("#aab2b8", bank[2])
 		fog.z_index = -70
-		fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		fog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(fog)
 		fog_layers.append(fog)
 
@@ -150,7 +150,7 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	sprite.texture = preload("res://art/dead_tree.svg")
 	sprite.position = Vector2(0, -205)
 	sprite.scale = Vector2.ONE * (0.62 * scale_factor)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
 func _build_graveyard() -> void:
@@ -380,7 +380,7 @@ func _build_player() -> void:
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 4.0
-	camera.zoom = Vector2(1.82, 1.82)
+	camera.zoom = Vector2(0.91, 0.91)
 	player.add_child(camera)
 	camera.make_current()
 
@@ -389,23 +389,23 @@ func _build_ui() -> void:
 	add_child(layer)
 	mobile_hint = Label.new()
 	mobile_hint.text = "ASHEN VEIL  •  ЗАБРОШЕННАЯ ДЕРЕВНЯ"
-	mobile_hint.position = Vector2(28, 22)
+	mobile_hint.position = Vector2(14, 11)
 	mobile_hint.add_theme_color_override("font_color", Color("#b7b3a8"))
-	mobile_hint.add_theme_font_size_override("font_size", 18)
+	mobile_hint.add_theme_font_size_override("font_size", 9)
 	layer.add_child(mobile_hint)
 	var note := Label.new()
 	note.text = "ИЗОМЕТРИЧЕСКИЙ МИР • GODOT 4"
-	note.position = Vector2(28, 52)
+	note.position = Vector2(14, 26)
 	note.add_theme_color_override("font_color", Color("#777d78"))
-	note.add_theme_font_size_override("font_size", 11)
+	note.add_theme_font_size_override("font_size", 6)
 	layer.add_child(note)
 	var pad = touch_pad_script.new()
 	pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	pad.offset_left = 30
-	pad.offset_top = -220
-	pad.offset_right = 220
-	pad.offset_bottom = -30
-	pad.custom_minimum_size = Vector2(190, 190)
+	pad.offset_left = 15
+	pad.offset_top = -110
+	pad.offset_right = 110
+	pad.offset_bottom = -15
+	pad.custom_minimum_size = Vector2(95, 95)
 	layer.add_child(pad)
 	pad.move_changed.connect(player.set_touch_input)
 

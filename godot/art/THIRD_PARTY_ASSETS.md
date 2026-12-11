@@ -16,3 +16,14 @@ CC0 allows reuse and modification, including commercial projects. Credit is not 
 
 - Kenney Isometric Landscape: CC0, but its bright toy-like palette and miniature terrain blocks do not match ASHEN VEIL's grounded, bleak art direction. It is not included in the game.
 - Dark Fantasy Isometric Trees & Bushes by kyndrael: promising visual match and Godot 4 scenes, but paid; not included.
+
+
+## Pixel-art direction update — 2026-12-11
+
+The project is moving to a cohesive isometric pixel-art presentation. Existing SVG placeholders are temporary and are not represented as final pixel assets. The rendering baseline now uses a 640×360 logical viewport, integer scaling where supported, nearest-neighbour filtering and disabled 2D antialiasing. Replace the SVG placeholder families with a consistent licensed 32px/64px pixel-art set during the asset integration pass.
+
+### Candidate environment family
+- Mythryl Studio, 2D Pixel Dark Fantasy: https://mythrylstudio.itch.io/pixel-dark-fantasy
+- Free sample includes 45 images and a Godot 4 edition; its standard licence permits commercial/non-commercial project use and editing, but prohibits redistributing the raw asset pack.
+- Candidate terrain companion: Mythryl Studio, 2D Pixel Terrain: https://mythrylstudio.itch.io/pixel-terrain
+- The two packs are visually and technically designed as isometric 32px/64px families. Check the actual downloaded sample files and import settings before integrating; neither pack is yet copied into this repository.

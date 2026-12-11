@@ -1,49 +1,39 @@
-# ASHEN VEIL — Art Direction
+# ASHEN VEIL — Pixel Art Direction
 
-## Core visual identity
-ASHEN VEIL is a grim isometric dark-fantasy action RPG. Its visual language combines the oppressive gothic mood and painterly environmental storytelling associated with classic Diablo-era action RPGs with a more readable, elevated isometric camera.
+## Core identity
+ASHEN VEIL is a grim isometric dark-fantasy RPG rendered as deliberate, high-detail pixel art. The target is a bleak, atmospheric world with strong silhouettes and carefully clustered pixels — never a bright, toy-like or cute retro style.
 
-The world should feel old, exhausted, damp, inhabited by memory, and slowly collapsing. Beauty comes from composition, material detail, lighting, and silhouette — never from bright saturation or cartoon proportions.
+## Visual target
+- Isometric 2.5D world with a grounded, readable camera.
+- A restrained palette: charcoal, cold slate, soot, dead olive, dirty umber, aged bone and tarnished iron.
+- Rare ember-orange light and muted crimson accents.
+- Dense environmental storytelling: broken chapels, graveyards, dead forests, collapsed homes, old roads, ruined walls and scattered debris.
+- Pixel clusters should describe material and form; avoid noisy single-pixel texture everywhere.
+- Strong dark silhouettes, readable character scale and clear separation between ground, props and background.
 
-## Reference principles
-- **Classic Diablo mood:** gothic silhouettes, heavy stonework, oppressive darkness, restrained warm highlights, threatening negative space, weathered medieval objects.
-- **ASHEN VEIL camera and readability:** moderately elevated 2.5D/isometric view — not a bird's-eye view — with a grounded perspective, clear ground plane, readable player silhouette, and strong separation between foreground and background.
-- **Environmental storytelling:** broken fences, collapsed roofs, grave markers, abandoned tools, worn paths, ruined chapels, dead trees, old wells, scattered rubble.
-
-## Palette
-- Cold charcoal, slate, soot, and blue-grey for night, stone, and distance.
-- Dirty umber, dead olive, and muted brown for soil, wood, weeds, and cloth.
-- Tarnished iron and aged bone for metal and pale details.
-- Restrained ember orange and dark blood-red only for fire, windows, relics, and rare focal points.
-- Avoid clean primary colours, candy saturation, and bright green grass.
-
-## Lighting and atmosphere
-- Cool ambient darkness with local warm light sources.
-- Torches and braziers should illuminate nearby stone and ground rather than act as flat orange decorations.
-- Use low-contrast drifting ground fog, especially around graveyards, roads, and low terrain.
-- Preserve enough value contrast to read the knight and interactable objects on mobile screens.
-- Shadows should anchor objects to the ground and reinforce the direction of light.
-
-## Shape language and materials
-- Architecture: narrow gothic arches, steep damaged roofs, uneven masonry, deep black openings, broken silhouettes.
-- Wood: warped, splintered, wet, dark, and irregular.
-- Stone: chipped edges, varied block sizes, cracks, soot, moss, and grime.
-- Vegetation: sparse dead grass, thorny scrub, leafless trees; never lush decorative lawns.
-- Props should have believable scale and contact shadows.
+## Pixel rendering rules
+- Render the game at a 640×360 logical resolution and scale by integer multiples where the display allows.
+- Use nearest-neighbour texture filtering throughout the world.
+- Disable 2D MSAA and screen-space antialiasing so sprite edges stay crisp.
+- Author or import assets at native pixel-art sizes (32px/64px families); do not enlarge smooth vector art and call it pixel art.
+- Keep shadows, fog and lighting subtle and pixel-conscious. Avoid smooth gradients that erase the pixel-art look.
+- Use a consistent pixel grid and shared palette across characters, architecture, props and terrain.
 
 ## Character direction
-The knight is a grounded human-scale figure, not a floating icon. Armour is battered, dark, and readable through silhouette and selective steel highlights. The cloak should have weight and a clear outline. Feet must visually meet the ground. Animation must preserve consistent proportions and avoid sliding or bobbing without cause.
+The knight should be a clearly readable human-scale sprite with grounded feet, a dark silhouette, restrained steel highlights and a heavy cloak. Animation should use consistent frame dimensions and pivots. Idle, walk and combat motion must feel deliberate, not floaty or rubbery.
 
-## Interface
-A restrained gothic interface: dark iron frames, worn parchment or bone accents, muted red health indicators, subtle bevels, and clear mobile touch targets. UI must remain legible without covering the world.
+## World and camera
+- Preserve the isometric 2.5D camera and smooth camera follow.
+- The world should feel broad and explorable, with distinct landmarks and paths.
+- Props sort by ground-contact point; tall structures may use separate visual and sorting anchors.
+- Mobile controls remain compact and readable after the lower logical render resolution.
 
-## Technical priorities
-1. Keep the 2.5D world readable at phone resolution.
-2. Use lightweight textures, atlases, and restrained transparent effects.
-3. Prefer authored environment sprites over primitive placeholder polygons for important objects.
-4. Sort actors and props by their ground contact point.
-5. Keep the web build and Android performance in mind.
-6. Do not claim a visual feature is complete until it is integrated and the build succeeds.
+## Asset policy
+- Prefer cohesive, licensed pixel-art asset families over mixing unrelated packs.
+- Use free samples first and record each asset's author, source, licence and modifications.
+- Keep raw third-party packs out of public redistribution unless their licence explicitly allows it.
+- Do not integrate assets that conflict with the palette or perspective.
+- SVG placeholder art may remain temporarily for layout testing, but it must be replaced with actual pixel sprites before calling the visual conversion complete.
 
 ## Quality bar
-Every major location should have a distinct silhouette, lighting identity, and environmental story. Repeated props should be varied in scale, rotation, damage, and placement. The target is a cohesive, atmospheric game world — not a collection of unrelated decorations.
+The result should feel like a cohesive, bleak pixel-art action RPG — not a vector prototype with a pixel filter. Every major asset family must share scale, perspective, palette and lighting.
