@@ -158,7 +158,7 @@ function show(title,opts){
  menu.hidden=false;
 }
 const resume=()=>{menu.hidden=true;paused=false;userPause=false};
-function mainMenu(){state='menu';show('ASHEN VEIL',[['Продолжить',hub],['Новая игра',()=>show('Стереть сохранение?',[['Да, начать заново',()=>{data=fresh();save();hub()}],['Назад',mainMenu]])]])}
+function mainMenu(){state='menu';show('ASHEN VEIL',[['Продолжить',startCity],['Новая игра',()=>show('Стереть сохранение?',[['Да, начать заново',()=>{data=fresh();save();startCity()}],['Назад',mainMenu]])]])}
 let walls=[],traps=[],props=[];
 function smash(r){props=props.filter(o=>{if(o.t==3||dist(o,p)>r)return true;burst(o.x,o.y,['#8a6238','#8a6238','#9ab0d0'][o.t],14);sfx(220,70,.12);if(Math.random()<.5){data.ash++;fx.push({x:o.x,y:o.y-10,vx:0,vy:-22,t:.7,n:'+1 пепел'});save()}return false})}
 function drawProps(){for(const{x,y,t}of props){E(x,y+9,11);
@@ -450,12 +450,19 @@ function cityDoor(){
  if(state!='city')return null;
  return cityBuildings.find(b=>dist(p,{x:b.doorX,y:b.doorY})<43)||null;
 }
-function hub(){
+function startCity(){
+ // Подготовить сохранение к запуску даже если оно создано старой версией игры.
+ if(!data||typeof data!=='object')data=fresh();
+ data.vigor=Number(data.vigor)||0;data.str=Number(data.str)||0;data.agi=Number(data.agi)||0;data.luck=Number(data.luck)||0;
+ if(!Array.isArray(data.equip))data.equip=[];
+ if(!data.flags||typeof data.flags!=='object')data.flags={};
  clear();
  const hp=100+data.vigor*10;
  p={x:510,y:510,hp,max:hp,dmg:20+data.str*4,speed:90+data.agi*6,crit:data.luck*.07,dashCd:.9,greed:1,armor:1,leech:0,fx:1,fy:0,swing:0,cd:0,dash:0,dashWait:0,safe:0,moving:false};
- data.equip.forEach(id=>gear(id,1));p.hp=p.max;
- state='city';room=0;wait=0;currentBuilding=null;resume();
+ state='city';room=0;wait=0;currentBuilding=null;cityCam.x=0;cityCam.y=0;
+ for(const id of data.equip){try{gear(id,1)}catch(e){}}
+ p.hp=p.max;
+ resume();
 }
 function cityTalk(n){
  if(n.id=='mira'){
