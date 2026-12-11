@@ -410,7 +410,7 @@ func _build_player() -> void:
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 4.0
-	camera.zoom = Vector2(1.16, 1.16)
+	camera.zoom = Vector2(0.91, 0.91)
 	player.add_child(camera)
 	camera.make_current()
 
