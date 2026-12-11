@@ -250,6 +250,8 @@ let cameraDistance=6.76;
 const cameraRaycaster=new THREE.Raycaster();
 const cameraBoomDirection=new THREE.Vector3();
 const desiredCameraPosition=new THREE.Vector3();
+const smoothedCameraTarget=new THREE.Vector3(0,1.32,8);
+const smoothedCameraPosition=new THREE.Vector3();
 document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Камера автоматически следует за рыцарем. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
 function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blockers.some(b=>Math.abs(x-b.x)<b.w/2+.32&&Math.abs(z-b.z)<b.d/2+.32))return true;return forestColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+.34)}
 
@@ -291,7 +293,7 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    const distance=6.35, cameraHeight=3.65;
    desiredCameraPosition.set(
      hero.position.x+Math.sin(cameraYaw)*distance,
-     hero.position.y+cameraHeight,
+     cameraHeight,
      hero.position.z+Math.cos(cameraYaw)*distance
    );
    cameraBoomDirection.copy(desiredCameraPosition).sub(target);
@@ -310,8 +312,10 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    const safeDistance=Math.max(1.0,Math.min(boomLength,obstructionDistance-.32));
    const response=safeDistance<cameraDistance?16:4.2;
    cameraDistance+=(safeDistance-cameraDistance)*(1-Math.exp(-response*dt));
-   camera.position.copy(target).addScaledVector(cameraBoomDirection,cameraDistance);
-   camera.lookAt(target);
+   smoothedCameraTarget.lerp(target,1-Math.exp(-9.0*dt));
+   smoothedCameraPosition.copy(target).addScaledVector(cameraBoomDirection,cameraDistance);
+   camera.position.lerp(smoothedCameraPosition,1-Math.exp(-8.0*dt));
+   camera.lookAt(smoothedCameraTarget);
    renderer.render(scene,camera);
  }
  tick();
