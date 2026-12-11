@@ -813,12 +813,37 @@ function drawCityBase(){
     R(wx-3,y+29,25,39,'#211821');R(wx,y+32,19,33,'#d39a55');R(wx+2,y+34,15,29,'#e6b96f');R(wx+2,y+34,7,29,'#f7d28a');R(wx+9,y+34,8,29,'#9b6045');
     R(wx+8,y+33,2,31,'#38262d');R(wx+1,y+48,17,3,'#38262d');R(wx-2,y+29,23,3,'#34232b');R(wx-1,y+66,21,3,'#34232b');glow(wx+9,y+49,34,'#ffb65b55');
    }
-   R(cx-19,y+66,38,64,'#211720');R(cx-16,y+69,32,61,'#573a36');R(cx-13,y+72,26,58,'#68463b');R(cx-1,y+72,2,58,'#2d2026');
-   for(let yy=y+79;yy<y+126;yy+=10)R(cx-13,yy,26,1,'#b18a6044');
-   R(cx-17,y+67,34,4,'#b18a62');R(cx-21,y+63,42,4,'#33242c');O(cx+10,y+100,2,'#e4b85e');
-   // Старое место вывески освобождено: теперь она висит поверх фасада и не перекрывается крышей.
-   R(x+20,y+70,w-40,5,'#30212a');R(x+22,y+75,w-44,10,'#762f3b');
-   for(let ax=x+24;ax<x+w-25;ax+=14){R(ax,y+75,7,10,'#b18a62');R(ax+7,y+75,7,10,'#632b38');g.beginPath();g.moveTo(ax,y+84);g.lineTo(ax+7,y+91);g.lineTo(ax+14,y+84);g.closePath();g.fillStyle='#6b2937';g.fill()}
+   // Дверной проём — настоящая ниша в плоскости стены: арка, откосы,
+   // утопленное дверное полотно и отдельный выступающий порог.
+   g.beginPath();g.moveTo(cx-22,y+128);g.lineTo(cx-22,y+83);g.quadraticCurveTo(cx-22,y+61,cx,y+61);g.quadraticCurveTo(cx+22,y+61,cx+22,y+83);g.lineTo(cx+22,y+128);g.closePath();
+   g.fillStyle='#17121b';g.fill();g.strokeStyle='#2b2028';g.lineWidth=3;g.stroke();
+   // Светлый наружный откос и тёмный внутренний скос создают толщину стены.
+   g.beginPath();g.moveTo(cx-19,y+126);g.lineTo(cx-19,y+84);g.quadraticCurveTo(cx-19,y+66,cx,y+66);g.quadraticCurveTo(cx+19,y+66,cx+19,y+84);g.lineTo(cx+19,y+126);g.closePath();
+   g.fillStyle='#a18469';g.fill();
+   g.beginPath();g.moveTo(cx-14,y+124);g.lineTo(cx-14,y+84);g.quadraticCurveTo(cx-14,y+71,cx,y+71);g.quadraticCurveTo(cx+14,y+71,cx+14,y+84);g.lineTo(cx+14,y+124);g.closePath();
+   g.fillStyle='#211820';g.fill();
+   // Полотно двери утоплено в нишу, его верх повторяет форму арки.
+   g.beginPath();g.moveTo(cx-12,y+124);g.lineTo(cx-12,y+86);g.quadraticCurveTo(cx-12,y+74,cx,y+74);g.quadraticCurveTo(cx+12,y+74,cx+12,y+86);g.lineTo(cx+12,y+124);g.closePath();
+   const doorShade=g.createLinearGradient(cx-12,y+75,cx+12,y+124);
+   doorShade.addColorStop(0,'#80543d');doorShade.addColorStop(.55,'#56372f');doorShade.addColorStop(1,'#30232a');
+   g.fillStyle=doorShade;g.fill();g.strokeStyle='#b18a62';g.lineWidth=1.5;g.stroke();
+   for(const dx of [-7,0,7]){R(cx+dx-1,y+84,2,39,dx===0?'#2d2026':'#9a704d55');}
+   R(cx-11,y+103,22,2,'#2d2026');R(cx-11,y+119,22,2,'#2d2026');
+   R(cx+7,y+101,2,4,'#e4b85e');O(cx+8,y+103,1.5,'#e4b85e');
+   // Клинчатые камни арки и массивные боковые косяки.
+   for(let k=0;k<7;k++){
+    const a=Math.PI+(Math.PI*k/6),px=cx+Math.cos(a)*22,py=y+83+Math.sin(a)*22;
+    R(px-4,py-3,8,6,k%2?'#9c8068':'#b39778');R(px-3,py-2,6,1,'#d0b18a');
+   }
+   R(cx-25,y+84,5,45,'#4a3838');R(cx+20,y+84,5,45,'#30242b');
+   R(cx-27,y+126,54,5,'#17131b');R(cx-24,y+125,48,3,'#b89a79');R(cx-21,y+128,42,2,'#4a3935');
+   // Вывеска перенесена на левую часть фасада: она больше не нависает над дверным проёмом.
+   const signX=x+14,signY=y+78;
+   R(signX-2,signY-2,70,23,'#17131d');R(signX,signY,66,19,'#674537');
+   R(signX+2,signY+2,62,2,'#d1ad78');R(signX+2,signY+15,62,2,'#302027');
+   for(const sx of [signX+3,signX+63]){R(sx,signY-5,2,7,'#30242b');O(sx+1,signY-5,1.5,'#d0ad83')}
+   g.font='bold 6px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f6d8a6';g.shadowColor='#ffbf70';g.shadowBlur=3;
+   g.fillText('СЛЕПОЙ ВОРОН',signX+33,signY+10);g.shadowBlur=0;g.textBaseline='alphabetic';
    // Новая высокая двускатная кровля таверны с глубиной и отдельными плоскостями.
    const roofTop=y-61,roofBase=y+17,roofLeft=x-22,roofRight=x+w+22,roofRise=roofBase-roofTop;
    // Тень и задний скат создают толщину крыши, а не плоский треугольник.
