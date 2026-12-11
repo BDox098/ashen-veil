@@ -10,22 +10,21 @@
 #interact{position:absolute;right:22px;bottom:32px;width:76px;height:76px;border-radius:50%;pointer-events:auto;border:1px solid #c9b98b;background:#242a21dd;color:#e8dfc7;font:bold 12px Arial;touch-action:manipulation}
 #interact:active{background:#62563b}#legend{position:absolute;right:12px;top:12px;font:11px Arial,sans-serif;color:#b8b39f;text-align:right}
 @media(min-width:800px){#controls{width:136px;height:136px}#nub{left:45px;top:45px}}
-</style></head><body><canvas id="game"></canvas><div id="hud"><div id="brand">ASHEN VEIL</div><div id="status" class="panel">Вальдхейм · Сумерки</div><div id="hint" class="panel">Исследуй окрестности. Подойди к дому и нажми «Действие».</div><div id="legend">2.5D · ранний прототип</div><div id="controls"><div id="nub"></div></div><button id="interact">ДЕЙСТВИЕ</button></div>
+</style></head><body><canvas id="game"></canvas><div id="hud"><div id="brand">ASHEN VEIL</div><div id="status" class="panel">Вальдхейм · Сумерки</div><div id="hint" class="panel">Исследуй Вальдхейм. Подойди к дому и нажми «Действие».</div><div id="legend">Вид сверху · 3/4</div><div id="controls"><div id="nub"></div></div><button id="interact">ДЕЙСТВИЕ</button></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 let W=0,H=0,dpr=1;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
-const TILE_W=56,TILE_H=28, WORLD=34;
+const TILE_W=44,TILE_H=30, WORLD=34;
 const hero={x:16.5,z:20.5,dirX:0,dirZ:-1,step:0,moving:false};
 let camX=hero.x,camZ=hero.z,joy={x:0,y:0},keys={},inside=false,roofAlpha=1,message='Исследуй окрестности. Подойди к дому и нажми «Действие».';
-const iso=(x,z,h=0)=>({x:(x-z)*TILE_W*.5,y:(x+z)*TILE_H*.5-h});
-function screen(x,z,h=0){const p=iso(x-camX,z-camZ,h);return{x:W*.5+p.x,y:H*.53+p.y}}
+function screen(x,z,h=0){return{x:W*.5+(x-camX)*TILE_W,y:H*.53+(z-camZ)*TILE_H-h}}
 function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-function tile(x,z,color){const p=screen(x,z);poly([{x:p.x,y:p.y},{x:p.x+TILE_W/2,y:p.y+TILE_H/2},{x:p.x,y:p.y+TILE_H},{x:p.x-TILE_W/2,y:p.y+TILE_H/2}],color)}
+function tile(x,z,color){const p=screen(x,z);rect(p.x-TILE_W/2,p.y-TILE_H/2,TILE_W+1,TILE_H+1,color)}
 function ground(){
  for(let z=0;z<WORLD;z++)for(let x=0;x<WORLD;x++){
   let c=((x*17+z*13)%7===0)?'#394337':'#303a31';
@@ -50,27 +49,23 @@ function tree(x,z,scale=1){
 function house(){
  const x=18,z=15,w=7,d=5,h=2.5;
  const a=screen(x-w/2,z-d/2),b=screen(x+w/2,z-d/2),c=screen(x+w/2,z+d/2),e=screen(x-w/2,z+d/2);
- // side walls down to ground, visible front and right faces
- const down=(p)=>({x:p.x,y:p.y+h*TILE_H});
- poly([a,b,{x:b.x,y:b.y+h*TILE_H},{x:a.x,y:a.y+h*TILE_H}],'#554d40','#292c27',2);
- poly([b,c,{x:c.x,y:c.y+h*TILE_H},{x:b.x,y:b.y+h*TILE_H}],'#393c34','#252a25',2);
+ const wallH=62,drop=p=>({x:p.x,y:p.y+wallH});
+ // Separate building faces create a readable 3/4 top-down silhouette.
+ poly([a,b,drop(b),drop(a)],'#554d40','#292c27',2);
+ poly([b,c,drop(c),drop(b)],'#393c34','#252a25',2);
+ poly([e,c,drop(c),drop(e)],'#665744','#292c27',2);
  // timber framing
- for(let t=0;t<=w;t+=1.75){let xx=a.x+(b.x-a.x)*t/w;rect(xx-2,a.y+3,4,h*TILE_H-3,'#302d26')}
- // door on front face
- const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
- rect(mid.x-9,mid.y+13,18,h*TILE_H-13,'#29271f');rect(mid.x-6,mid.y+17,12,h*TILE_H-17,'#644c35');ellipse(mid.x+4,mid.y+38,1.8,1.8,'#c7a86b');
- // windows
- for(const xx of [a.x+30,b.x-30]){rect(xx-8,a.y+16,16,19,'#242a28');rect(xx-5,a.y+19,10,13,'#bd9860');rect(xx-1,a.y+19,2,13,'#332e26')}
- // roof as raised diamond planes, front gable
- const ridgeL={x:(a.x+b.x)/2,y:(a.y+b.y)/2-55},ridgeR={x:(c.x+e.x)/2,y:(c.y+e.y)/2-55};
- poly([a,b,ridgeL],'#37332d','#211f1a',2);
- poly([b,c,ridgeR,ridgeL],'#292a26','#1d201c',2);
- // shingles lines
- for(let k=1;k<5;k++){let t=k/5;let l={x:a.x+(ridgeL.x-a.x)*t,y:a.y+(ridgeL.y-a.y)*t},r={x:b.x+(ridgeL.x-b.x)*t,y:b.y+(ridgeL.y-b.y)*t};ctx.strokeStyle='#71624a66';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke()}
- // roof ridge trim
- ctx.strokeStyle='#87765a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ridgeL.x,ridgeL.y);ctx.lineTo(ridgeR.x,ridgeR.y);ctx.stroke();
- // porch
- poly([{x:mid.x-27,y:mid.y+54},{x:mid.x+27,y:mid.y+54},{x:mid.x+21,y:mid.y+66},{x:mid.x-21,y:mid.y+66}],'#77634a','#342e25');
+ // Door and windows on the near-facing wall.
+ const mid={x:(e.x+c.x)/2,y:(e.y+c.y)/2};
+ rect(mid.x-10,mid.y+9,20,wallH-9,'#29271f');rect(mid.x-7,mid.y+14,14,wallH-14,'#644c35');ellipse(mid.x+5,mid.y+43,2,2,'#c7a86b');
+ for(const xx of [a.x+48,b.x-48]){rect(xx-9,a.y+15,18,20,'#242a28');rect(xx-6,a.y+18,12,14,'#bd9860');rect(xx-1,a.y+18,2,14,'#332e26')}
+ // A pitched roof with two distinct planes and a raised ridge.
+ const ridgeBack={x:(a.x+b.x)/2,y:(a.y+b.y)/2-42},ridgeFront={x:(e.x+c.x)/2,y:(e.y+c.y)/2-42};
+ poly([a,ridgeBack,ridgeFront,e],'#37332d','#211f1a',2);
+ poly([ridgeBack,b,c,ridgeFront],'#292a26','#1d201c',2);
+ for(let k=1;k<6;k++){let t=k/6;let l={x:a.x+(ridgeBack.x-a.x)*t,y:a.y+(ridgeBack.y-a.y)*t},r={x:e.x+(ridgeFront.x-e.x)*t,y:e.y+(ridgeFront.y-e.y)*t};ctx.strokeStyle='#71624a88';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke()}
+ ctx.strokeStyle='#87765a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ridgeBack.x,ridgeBack.y);ctx.lineTo(ridgeFront.x,ridgeFront.y);ctx.stroke();
+ poly([{x:mid.x-29,y:mid.y+wallH-2},{x:mid.x+29,y:mid.y+wallH-2},{x:mid.x+24,y:mid.y+wallH+11},{x:mid.x-24,y:mid.y+wallH+11}],'#77634a','#342e25');
 }
 function rocks(){
  for(let i=0;i<18;i++){let x=(i*11%WORLD)+.4,z=(i*23%WORLD)+.4;if(x>12&&x<22&&z>13&&z<27)continue;const p=screen(x,z);ellipse(p.x,p.y,5+(i%3)*2,3,'#55584d');ellipse(p.x-2,p.y-2,3,2,'#77796a')}
@@ -97,14 +92,14 @@ function drawWorld(){
  const items=[];
  for(let z=0;z<WORLD;z+=2)for(let x=0;x<WORLD;x+=2){if((x*7+z*3)%5===0&&!(x>12&&x<23&&z>12&&z<24))items.push({d:x+z,draw:()=>tree(x+.3,z+.3,.8+((x+z)%3)*.08)})}
  for(let i=0;i<18;i++){let x=(i*11%WORLD)+.4,z=(i*23%WORLD)+.4;items.push({d:x+z,draw:()=>{const p=screen(x,z);ellipse(p.x,p.y,5+(i%3)*2,3,'#55584d')}})}
- items.push({d:23,draw:house});
+ items.push({d:18+15,draw:house});
+ items.push({d:hero.x+hero.z+.02,draw:drawHero});
  items.sort((a,b)=>a.d-b.d);items.forEach(o=>o.draw());
- drawHero();
  // atmospheric vignette
  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'#00000000');g.addColorStop(1,'#080d0bd0');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 function interact(){
- const dist=Math.hypot(hero.x-18,hero.z-17.7);
+ const dist=Math.hypot(hero.x-18,hero.z-18.0);
  if(dist<3.2){inside=!inside;message=inside?'Ты вошёл в старый дом. Здесь можно будет обустроить своё убежище.':'Ты вышел из дома. Сумерки сгущаются над Вальдхеймом.';document.getElementById('status').textContent=inside?'Дом · Интерьер':'Вальдхейм · Сумерки';}
  else message='Пока здесь только старый дом. Подойди ближе к двери.';
  document.getElementById('hint').textContent=message;
@@ -122,7 +117,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;
  let ix=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const n=Math.hypot(ix,iz);if(n>1){ix/=n;iz/=n}
- hero.moving=n>.08;if(hero.moving){const speed=3.0*dt;const nx=hero.x+ix*speed,nz=hero.z+iz*speed;
+ hero.moving=n>.08;if(hero.moving){const speed=3.4*dt;const nx=hero.x+ix*speed,nz=hero.z+iz*speed;
  // Simple solid bounds around the house; axis separation keeps corners walkable.
  if(!(nx>14.1&&nx<21.9&&nz>12.2&&nz<18.1))hero.x=nx;
  if(!(hero.x>14.1&&hero.x<21.9&&nz>12.2&&nz<18.1))hero.z=nz;
