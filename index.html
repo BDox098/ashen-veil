@@ -620,6 +620,20 @@ function drawCityBase(){
    // Светлая фаска слева и глубокая тень справа подчёркивают плоскости.
    R(b.x+3,b.y+12,3,b.h-26,'#c0a18466');R(b.x+b.w-7,b.y+12,4,b.h-25,'#21182088');
    R(b.x+10,b.y+b.h-9,b.w-23,2,'#b49a7b77');
+   // Глубокие оконные ниши: стекло утоплено в стену, а не лежит поверх неё.
+   for(let wx=b.x+24;wx<b.x+b.w-10;wx+=48){
+    R(wx-3,b.y+32,24,34,'#241a22');
+    R(wx,b.y+35,18,28,'#17131d');
+    R(wx+2,b.y+37,14,24,b.kind==='forge'?'#d18a4d':'#78909a');
+    R(wx+8,b.y+37,2,24,'#c7a77b');R(wx+2,b.y+48,14,2,'#c7a77b');
+    R(wx-4,b.y+65,26,4,'#34252b');R(wx-2,b.y+66,22,2,'#b49a7b');
+    glow(wx+9,b.y+49,25,'#ffc16a30');
+   }
+   // Каменные угловые пилястры выступают из плоскости фасада.
+   for(const px of [b.x+5,b.x+b.w-12]){
+    R(px,b.y+16,8,b.h-29,'#403039');R(px+1,b.y+18,2,b.h-33,'#b69a7c55');
+    for(let py=b.y+22;py<b.y+b.h-12;py+=26){R(px-2,py,12,4,'#9b806d');R(px-1,py,10,1,'#d0b18a66')}
+   }
    // Каменные швы на боковом торце и нижнем фундаменте.
    for(let sy=b.y+34;sy<b.y+b.h;sy+=28){R(b.x+b.w+1,sy,10,1,'#c4a18a35');}
    for(let sx=b.x+28;sx<b.x+b.w-8;sx+=34){R(sx,b.y+b.h+3,1,7,'#c4a18a30');}
@@ -858,6 +872,21 @@ function drawCityBase(){
   sprite(3,p.x,p.y+10+cityStep,1.85,p.fx<0,p.safe>0&&Math.floor(time*16)%2,p.moving);
   // Меч Альрика снова виден в городе — используется штатный клинок боевой сцены.
   sword();
+  // Передняя часть здания — отдельный слой глубины. Когда герой за фасадом,
+  // цоколь и нижние каменные ряды перекрывают его ноги и нижнюю часть плаща.
+  if(state==='city'){
+   for(const b of cityBuildings){
+    const behind=p.y+5<b.y+b.h+10&&p.x>b.x-18&&p.x<b.x+b.w+18;
+    if(!behind)continue;
+    const fy=b.y+b.h-19;
+    const fg=g.createLinearGradient(0,fy,0,b.y+b.h+15);
+    fg.addColorStop(0,'#70564e');fg.addColorStop(.35,'#49363b');fg.addColorStop(1,'#211a24');
+    g.fillStyle=fg;g.beginPath();g.moveTo(b.x+2,fy);g.lineTo(b.x+b.w-2,fy);g.lineTo(b.x+b.w+12,b.y+b.h+12);g.lineTo(b.x+9,b.y+b.h+12);g.closePath();g.fill();
+    g.strokeStyle='#17121b';g.lineWidth=2;g.stroke();
+    for(let bx=b.x+12;bx<b.x+b.w-8;bx+=29){R(bx,fy+5,1,13,'#c4a18a35');R(bx+1,fy+5,17,1,'#c4a18a22')}
+    R(b.doorX-17,b.doorY-27,34,4,'#211821');R(b.doorX-15,b.doorY-25,30,3,'#b18a58');
+   }
+  }
   // Слои перекрытия: если герой идёт за зданием, его кровля скрывает спрайт,
   // как в классических top-down RPG. Впереди здания персонаж остаётся поверх.
   if(state=='city'){
