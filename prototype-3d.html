@@ -270,7 +270,7 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
      const desired=Math.atan2(moveX,moveZ);
      let angle=desired-hero.rotation.y;
      angle=Math.atan2(Math.sin(angle),Math.cos(angle));
-     hero.rotation.y+=angle*Math.min(1,dt*13);
+     hero.rotation.y+=angle*(1-Math.exp(-7.0*dt));
      walkPhase+=dt*10;
    }
    const stride=moving?Math.sin(walkPhase):0;
@@ -283,13 +283,15 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
    // Heavy, damped follow: the camera eases behind the knight instead of snapping.
-   cameraYaw+=yawDelta*(1-Math.exp(-2.0*dt));
+   cameraYaw+=yawDelta*(1-Math.exp(-1.15*dt));
    const target=new THREE.Vector3(hero.position.x,1.08,hero.position.z);
-   const distance=8.2, cameraHeight=5.0;
+   const distance=7.6, cameraHeight=4.65;
    const desiredCamera=new THREE.Vector3(hero.position.x+Math.sin(cameraYaw)*distance,hero.position.y+cameraHeight,hero.position.z+Math.cos(cameraYaw)*distance);
-   // Softer positional follow reinforces the feeling of a camera mounted behind the character.
-   camera.position.lerp(desiredCamera,1-Math.exp(-3.2*dt));
-   camera.lookAt(target);
+   // Spring-like lag: both camera position and focus ease toward the knight.
+   camera.position.lerp(desiredCamera,1-Math.exp(-4.4*dt));
+   if(!window.__ashenCameraFocus)window.__ashenCameraFocus=target.clone();
+   window.__ashenCameraFocus.lerp(target,1-Math.exp(-5.0*dt));
+   camera.lookAt(window.__ashenCameraFocus);
    renderer.render(scene,camera);
  }
  tick();
