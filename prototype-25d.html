@@ -15,7 +15,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><b>ASHEN VEIL · THE OLD ROAD</b><br><span id="sub">2.5D · исследовательский прототип<br>Джойстик / WASD — движение · E — взаимодействие</span></div>
+<div id="hud"><b>ASHEN VEIL · THE OLD ROAD</b><br><span id="sub">2.5D · атмосферный прототип<br>Джойстик / WASD — движение · E — осмотр</span></div>
 <div id="stick"><div id="nub"></div></div><button id="act">ОСМОТР</button><div id="toast"></div>
 <script>
 (()=>{
@@ -68,6 +68,17 @@ function building(){const x=-5.3,y=-3.6,w=5.8,d=4.7,h=2.7;const A=worldToScreen(
  // porch canopy
  const porch=worldToScreen(x+w*.53,y+d+.1);poly([{x:porch.x-27,y:porch.y-45},{x:porch.x+27,y:porch.y-45},{x:porch.x+35,y:porch.y-36},{x:porch.x-20,y:porch.y-36}], '#29282a','#17191a',1);
 }
+// Atmospheric layer: drifting ground mist, ember-like fireflies and a warm entrance lantern.
+const motes=Array.from({length:34},(_,i)=>({x:-10+hash(i,101)*20,y:-7+hash(i,102)*25,z:8+hash(i,103)*22,phase:hash(i,104)*Math.PI*2,size:.7+hash(i,105)*1.5}));
+function lantern(t){const p=worldToScreen(-2.2,1.18);const flicker=.78+Math.sin(t*.006)*.08+Math.sin(t*.017)*.04;
+ const glow=ctx.createRadialGradient(p.x,p.y-52,2,p.x,p.y-52,54);glow.addColorStop(0,'rgba(255,190,104,'+(flicker*.24)+')');glow.addColorStop(1,'rgba(255,160,80,0)');ctx.fillStyle=glow;ctx.fillRect(p.x-55,p.y-107,110,110);
+ line([{x:p.x-7,y:p.y-70},{x:p.x+7,y:p.y-70}], '#29231e',3);roundedRect(p.x-5,p.y-66,10,17,2,'#30271e');roundedRect(p.x-3,p.y-63,6,11,1,'#e5a65b');ellipse(p.x,p.y-57,3,5,'#ffca78');
+}
+function atmosphere(t){
+ // thin moving ribbons sit low in the forest and never obscure the character
+ for(let i=0;i<4;i++){let yy=H*(.42+i*.105)+Math.sin(t*.00022+i*2)*8;let x=((t*.008+i*W*.31)%(W+260))-130;let g=ctx.createLinearGradient(x-180,yy,x+180,yy);g.addColorStop(0,'rgba(190,196,177,0)');g.addColorStop(.5,'rgba(190,196,177,'+(0.025+i*.006)+')');g.addColorStop(1,'rgba(190,196,177,0)');ctx.fillStyle=g;ctx.fillRect(x-180,yy-12,360,24)}
+ for(const m of motes){const p=worldToScreen(m.x,m.y,m.z+Math.sin(t*.001+m.phase)*4);const a=.18+.22*(.5+.5*Math.sin(t*.002+m.phase));ctx.globalAlpha=a;ellipse(p.x,p.y,m.size,m.size,'#d7c18e');}ctx.globalAlpha=1;
+}
 function playerDraw(t){const p=worldToScreen(player.x,player.y);const moving=Math.hypot(player.dx,player.dy)>.12;const step=moving?Math.sin(player.walk*10)*3:0;ellipse(p.x,p.y+3,13,5,'#171a18aa');
  // boots and legs
  line([{x:p.x-4,y:p.y-2},{x:p.x-5+step,y:p.y-12},{x:p.x-3+step,y:p.y-20}], '#29282a',4);
@@ -89,7 +100,7 @@ const speed=3.25;let tx=ax*speed,ty=ay*speed;const smoothing=1-Math.exp(-dt*13);
 let nx=player.x+player.dx*dt,ny=player.y+player.dy*dt;if(!blocked(nx,player.y))player.x=nx;else player.dx=0;if(!blocked(player.x,ny))player.y=ny;else player.dy=0;
 if(Math.abs(player.dx)+Math.abs(player.dy)>.2){player.walk+=dt*7;if(Math.abs(player.dx)>.1)player.face=player.dx>=0?1:-1}
 }
-function interact(){const b={x:-2.4,y:1.2};if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('Старая дверь заперта. Здесь начинается путь в поселение.');else showToast('Ветер шевелит кроны. Дорога уходит на север.')}
+function interact(){const b={x:-2.2,y:1.18};if(Math.hypot(player.x-b.x,player.y-b.y)<3.2)showToast('За дверью тишина. На косяке вырезан старый знак.');else showToast('Ветер приносит запах сырой хвои. Дорога ведёт к заброшенному поселению.')}
 function showToast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
 document.querySelector('#act').addEventListener('click',interact);addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let pointer=null;
@@ -102,7 +113,7 @@ function render(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,
  // world props are depth sorted by their ground coordinate
  const items=trees.map(t=>({y:t.y,draw:()=>tree(t.x,t.y,t.s)}));
  for(let i=0;i<34;i++){let x=(hash(i,81)>.5?1:-1)*(4.2+hash(i,82)*6),y=-9+hash(i,83)*25;items.push({y,draw:()=>rock(x,y,.5+hash(i,84)*.7)})}
- items.push({y:1.1,draw:building});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());
+ items.push({y:1.1,draw:building});items.push({y:player.y,draw:()=>playerDraw(performance.now())});items.sort((a,b)=>a.y-b.y);items.forEach(o=>o.draw());lantern(performance.now());atmosphere(performance.now());
  // vignette
  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(.55,'#00000000');v.addColorStop(1,'#090d0d99');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
