@@ -464,9 +464,10 @@ function cityBuildingSolidAt(px,py,b){
  const insideBody=px>=b.x+2&&px<=b.x+b.w-2&&
   footY>=b.y+3&&footY<=b.y+b.h-4;
  // Выступающая правая боковая плоскость также имеет физическую толщину.
+ const sideOut=b.kind==='tavern'?17:12;
  const side=[
-  {x:b.x+b.w-3,y:b.y+5},{x:b.x+b.w+12,y:b.y+15},
-  {x:b.x+b.w+12,y:b.y+b.h+12},{x:b.x+b.w-3,y:b.y+b.h}
+  {x:b.x+b.w-3,y:b.y+5},{x:b.x+b.w+sideOut,y:b.y+15},
+  {x:b.x+b.w+sideOut,y:b.y+b.h+12},{x:b.x+b.w-3,y:b.y+b.h}
  ];
  const sideHit=cityPointInPolygon(px,footY,side);
  return insideBody||sideHit;
@@ -804,7 +805,7 @@ function drawCityBase(){
     R(px,y+20,8,96,'#49383a');R(px+2,y+22,2,91,'#b18b6755');
     R(px-3,y+18,14,5,'#b18a62');R(px-2,y+113,13,6,'#2a2028');
    }
-   R(x-3,y+76,w+6,53,'#342b30');R(x,y+81,w,44,'#514047');
+   R(x-3,y+76,w-7,53,'#342b30');R(x,y+81,w-10,44,'#514047');
    for(let row=0;row<5;row++)for(let col=0;col<9;col++){const bx=x+3+col*21+(row%2)*7,by=y+82+row*9;R(bx,by,17,6,(row+col)%3?'#69534d':'#796057');R(bx+2,by+1,12,1,'#a1846d55')}
    g.strokeStyle='#38262a';g.lineWidth=5;g.beginPath();g.moveTo(x+14,y+22);g.lineTo(x+54,y+63);g.moveTo(x+w-14,y+22);g.lineTo(x+w-54,y+63);g.stroke();
    g.strokeStyle='#b18b67';g.lineWidth=1;g.beginPath();g.moveTo(x+14,y+20);g.lineTo(x+54,y+61);g.moveTo(x+w-14,y+20);g.lineTo(x+w-54,y+61);g.stroke();
