@@ -7,7 +7,7 @@ The world should feel old, exhausted, damp, inhabited by memory, and slowly coll
 
 ## Reference principles
 - **Classic Diablo mood:** gothic silhouettes, heavy stonework, oppressive darkness, restrained warm highlights, threatening negative space, weathered medieval objects.
-- **ASHEN VEIL camera and readability:** elevated 2.5D/isometric view, clear ground plane, readable player silhouette, strong separation between foreground and background.
+- **ASHEN VEIL camera and readability:** moderately elevated 2.5D/isometric view — not a bird's-eye view — with a grounded perspective, clear ground plane, readable player silhouette, and strong separation between foreground and background.
 - **Environmental storytelling:** broken fences, collapsed roofs, grave markers, abandoned tools, worn paths, ruined chapels, dead trees, old wells, scattered rubble.
 
 ## Palette
