@@ -36,12 +36,12 @@ jobs:
           cache: true
 
       - name: Add Pages marker
-        run: touch godot/build/.nojekyll
+        run: touch godot/build/Web/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: godot/build
+          path: godot/build/Web
 
   deploy:
     environment:
