@@ -84,12 +84,17 @@ func _build_ground() -> void:
 		var p := _iso(rng.randf_range(-1250, 1250), rng.randf_range(-760, 760))
 		_add_scrub(p, rng.randf_range(0.65, 1.25), rng)
 
-	# Pixel-art soil patches add material breakup without stretching a texture over the map.
-	for i in range(76):
+	# New hand-authored pixel textures: moss, cracked earth and dead leaves.
+	var ground_textures: Array[Texture2D] = [
+		preload("res://art/moss_ground.svg"),
+		preload("res://art/cracked_earth.svg"),
+		preload("res://art/dead_leaves.svg")
+	]
+	for i in range(112):
 		var patch := Sprite2D.new()
-		patch.texture = _atlas_region(4)
+		patch.texture = ground_textures[rng.randi_range(0, ground_textures.size() - 1)]
 		patch.position = _iso(rng.randf_range(-1320, 1320), rng.randf_range(-780, 780))
-		patch.scale = Vector2.ONE * rng.randf_range(1.0, 1.65)
+		patch.scale = Vector2.ONE * rng.randf_range(1.1, 1.9)
 		patch.modulate = Color(0.78, 0.82, 0.74, rng.randf_range(0.48, 0.82))
 		patch.z_index = -95
 		patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
