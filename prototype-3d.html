@@ -247,9 +247,40 @@ function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r
 // Third-person camera yaw follows the knight automatically; no manual look control.
 let cameraYaw=0;
 let cameraDistance=6.76;
-const cameraRaycaster=new THREE.Raycaster();
 const cameraBoomDirection=new THREE.Vector3();
 const desiredCameraPosition=new THREE.Vector3();
+function cameraObstructionDistance(origin,direction,length){
+  let nearest=length;
+  // Only solid building bounds and tree trunks can push the camera forward.
+  for(const b of blockers){
+    const minX=b.x-b.w/2-.28,maxX=b.x+b.w/2+.28;
+    const minZ=b.z-b.d/2-.28,maxZ=b.z+b.d/2+.28;
+    let enter=0,exit=length,valid=true;
+    for(const axis of ['x','z']){
+      const o=origin[axis],d=direction[axis];
+      const mn=axis==='x'?minX:minZ,mx=axis==='x'?maxX:maxZ;
+      if(Math.abs(d)<1e-5){if(o<mn||o>mx){valid=false;break;}}
+      else{
+        let t1=(mn-o)/d,t2=(mx-o)/d;
+        if(t1>t2){const q=t1;t1=t2;t2=q;}
+        enter=Math.max(enter,t1);exit=Math.min(exit,t2);
+        if(enter>exit){valid=false;break;}
+      }
+    }
+    if(valid&&exit>0&&enter<nearest)nearest=Math.max(.65,enter);
+  }
+  const dx=direction.x,dz=direction.z;
+  const horizontalLenSq=dx*dx+dz*dz;
+  if(horizontalLenSq>1e-6){
+    for(const tree of forestColliders){
+      const rx=tree.x-origin.x,rz=tree.z-origin.z;
+      const t=Math.max(0,Math.min(length,(rx*dx+rz*dz)/horizontalLenSq));
+      const px=origin.x+dx*t-tree.x,pz=origin.z+dz*t-tree.z;
+      if(px*px+pz*pz<(tree.r+.38)*(tree.r+.38)&&t<nearest)nearest=Math.max(.65,t-.35);
+    }
+  }
+  return nearest;
+}
 const smoothedCameraTarget=new THREE.Vector3(0,1.32,8);
 const smoothedCameraPosition=new THREE.Vector3();
 document.querySelector('#enter').addEventListener('click',()=>{const d=Math.hypot(hero.position.x,hero.position.z-4);if(d<2.3){interior=!interior;document.querySelector('#hint').textContent=interior?'Интерьер прототипа. Нажми «Войти» у двери, чтобы выйти.':'Левый джойстик — движение. Камера автоматически следует за рыцарем. Подойди к двери и нажми «Войти».';hero.position.set(0,0,interior?1.7:4.8)}else document.querySelector('#hint').textContent='Подойди ближе к входу в дом.'});
@@ -299,22 +330,13 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    cameraBoomDirection.copy(desiredCameraPosition).sub(target);
    const boomLength=cameraBoomDirection.length();
    cameraBoomDirection.normalize();
-   cameraRaycaster.set(target,cameraBoomDirection);
-   cameraRaycaster.near=.35;
-   cameraRaycaster.far=boomLength;
-   const hits=cameraRaycaster.intersectObjects(scene.children,true);
-   let obstructionDistance=boomLength;
-   for(const hit of hits){
-     let node=hit.object, belongsToHero=false;
-     while(node){if(node===hero){belongsToHero=true;break;}node=node.parent;}
-     if(!belongsToHero&&hit.distance>0.35){obstructionDistance=hit.distance;break;}
-   }
+   const obstructionDistance=cameraObstructionDistance(target,cameraBoomDirection,boomLength);
    const safeDistance=Math.max(1.0,Math.min(boomLength,obstructionDistance-.32));
-   const response=safeDistance<cameraDistance?16:4.2;
+   const response=safeDistance<cameraDistance?10:2.8;
    cameraDistance+=(safeDistance-cameraDistance)*(1-Math.exp(-response*dt));
-   smoothedCameraTarget.lerp(target,1-Math.exp(-9.0*dt));
+   smoothedCameraTarget.lerp(target,1-Math.exp(-7.0*dt));
    smoothedCameraPosition.copy(target).addScaledVector(cameraBoomDirection,cameraDistance);
-   camera.position.lerp(smoothedCameraPosition,1-Math.exp(-8.0*dt));
+   camera.position.lerp(smoothedCameraPosition,1-Math.exp(-6.0*dt));
    camera.lookAt(smoothedCameraTarget);
    renderer.render(scene,camera);
  }
