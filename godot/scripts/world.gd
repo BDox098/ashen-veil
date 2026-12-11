@@ -3,6 +3,7 @@ extends Node2D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const PIXEL_ATLAS_SCRIPT = preload("res://scripts/pixel_art_atlas.gd")
 const PLAYER_START := Vector2(0, 0)
+const FOREST_TILESET: Texture2D = preload("res://art/forest_tiles.png")
 
 var player: CharacterBody2D
 var pixel_atlas: Texture2D
@@ -203,15 +204,21 @@ func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	add_child(tree)
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
-		Vector2(-78, 4), Vector2(-4, -18), Vector2(82, 5),
-		Vector2(8, 29), Vector2(-65, 20)
+		Vector2(-62, 3), Vector2(-4, -13), Vector2(66, 4),
+		Vector2(7, 23), Vector2(-52, 16)
 	])
-	shadow.color = Color(0.002, 0.005, 0.004, 0.68)
+	shadow.color = Color(0.002, 0.005, 0.004, 0.72)
 	tree.add_child(shadow)
+	# Imported Kenney CC0 pixel-art forest sprites, sliced from the original atlas.
+	var variant := int(absf(at.x * 0.37 + at.y * 0.61)) % 3
+	var atlas := AtlasTexture.new()
+	atlas.atlas = FOREST_TILESET
+	atlas.region = Rect2(64 + variant * 64, 0, 32, 64)
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/pine_tree.svg")
-	sprite.position = Vector2(0, -145 * scale_factor)
-	sprite.scale = Vector2.ONE * scale_factor
+	sprite.texture = atlas
+	sprite.position = Vector2(0, -109 * scale_factor)
+	sprite.scale = Vector2.ONE * (3.4 * scale_factor)
+	sprite.modulate = Color("#8d9989")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tree.add_child(sprite)
 
