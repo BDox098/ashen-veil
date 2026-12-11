@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	# Temporary silhouette only: replace with layered hand-painted sprites.
 	var step := sin(walk_phase) * 2.0 if velocity.length() > 8.0 else 0.0
-	draw_ellipse(Vector2(0, 9), Vector2(13, 6), Color(0.008, 0.012, 0.014, 0.55))
+	draw_circle(Vector2(0, 9), 10.0, Color(0.008, 0.012, 0.014, 0.55))
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-10, -9), Vector2(-14, 14 + step), Vector2(-5, 11),
 		Vector2(0, 17 + step), Vector2(8, 11), Vector2(14, 14 - step),
