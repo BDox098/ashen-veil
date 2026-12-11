@@ -64,22 +64,6 @@ func _build_ground() -> void:
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 24117
-	for i in range(310):
-		var gx := rng.randf_range(-1350, 1350)
-		var gy := rng.randf_range(-820, 820)
-		var p := _iso(gx, gy)
-		var fleck := Polygon2D.new()
-		fleck.position = p
-		fleck.z_index = -90
-		var w := rng.randf_range(3.0, 12.0)
-		var h := rng.randf_range(1.5, 4.5)
-		fleck.polygon = PackedVector2Array([
-			Vector2(-w, 0), Vector2(-w * 0.25, -h),
-			Vector2(w, -h * 0.2), Vector2(w * 0.55, h),
-			Vector2(-w * 0.7, h * 0.6)
-		])
-		fleck.color = [Color("#303632"), Color("#292f2c"), Color("#252b28"), Color("#383a34")][rng.randi_range(0, 3)]
-		add_child(fleck)
 
 	# Winding trail made of individual raised-looking stones.
 	for i in range(31):
@@ -94,29 +78,14 @@ func _build_ground() -> void:
 		_add_diamond(stone, Vector2.ZERO, Vector2(22, 8), Color("#454740") if i % 4 else Color("#383d39"))
 
 
-	# New hand-authored pixel textures: moss, cracked earth and dead leaves.
-	var ground_textures: Array[Texture2D] = [
-		preload("res://art/moss_ground.svg"),
-		preload("res://art/cracked_earth.svg"),
-		preload("res://art/dead_leaves.svg")
-	]
-	for i in range(82):
-		var patch := Sprite2D.new()
-		patch.texture = ground_textures[rng.randi_range(0, ground_textures.size() - 1)]
-		patch.position = _iso(rng.randf_range(-1320, 1320), rng.randf_range(-780, 780))
-		patch.scale = Vector2.ONE * rng.randf_range(1.1, 1.9)
-		patch.modulate = Color(0.78, 0.82, 0.74, rng.randf_range(0.48, 0.82))
-		patch.z_index = -95
-		patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(patch)
-
 	# Clustered ground details create natural patches instead of an even scatter.
 	var detail_centers := [
 		Vector2(-1120, -430), Vector2(-820, 180), Vector2(-470, -520),
 		Vector2(-180, 520), Vector2(260, -360), Vector2(650, 420),
-		Vector2(1030, -120), Vector2(1120, 610)
+		Vector2(1030, -120), Vector2(1120, 610), Vector2(-1320, 260),
+		Vector2(420, 40), Vector2(-40, -700), Vector2(900, -610)
 	]
-	for i in range(235):
+	for i in range(420):
 		var detail := Sprite2D.new()
 		var roll := rng.randf()
 		var tile_index := 0
@@ -256,6 +225,28 @@ func _build_forest() -> void:
 	for item in shrubs:
 		_add_forest_bush(_iso(float(item[0]), float(item[1])), rng.randf_range(0.42, 0.66))
 
+	# Deterministic outer woodland fill: keep the chapel, village and worn trail readable.
+	var scatter := RandomNumberGenerator.new()
+	scatter.seed = 19043
+	var placed := 0
+	var attempts := 0
+	while placed < 34 and attempts < 180:
+		attempts += 1
+		var lx := scatter.randf_range(-1370.0, 1370.0)
+		var ly := scatter.randf_range(-760.0, 760.0)
+		if absf(lx) < 610.0 and absf(ly) < 410.0:
+			continue
+		if lx > -930.0 and lx < 930.0:
+			var path_y := 210.0 + sin((lx + 900.0) / 60.0 * 0.23) * 85.0
+			if absf(ly - path_y) < 95.0:
+				continue
+		if Vector2(lx - 280.0, ly + 110.0).length() < 210.0:
+			continue
+		if Vector2(lx + 460.0, ly - 40.0).length() < 190.0:
+			continue
+		_add_pine_tree(_iso(lx, ly), scatter.randf_range(0.58, 0.88))
+		placed += 1
+
 func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	var tree := Node2D.new()
 	tree.position = at
@@ -272,7 +263,7 @@ func _add_pine_tree(at: Vector2, scale_factor: float) -> void:
 	var variant := int(absf(at.x * 0.37 + at.y * 0.61)) % FOREST_TREE_TEXTURES.size()
 	var sprite := Sprite2D.new()
 	sprite.texture = FOREST_TREE_TEXTURES[variant]
-	var visual_scale := scale_factor * 0.76
+	var visual_scale := scale_factor * 1.08
 	sprite.position = Vector2(0, -float(sprite.texture.get_height()) * visual_scale * 0.5)
 	sprite.scale = Vector2.ONE * visual_scale
 	sprite.modulate = Color("#697363")
@@ -296,7 +287,7 @@ func _add_dead_tree(at: Vector2, scale_factor: float) -> void:
 	var variant := int(absf(at.x * 0.29 + at.y * 0.47)) % DEAD_TREE_TEXTURES.size()
 	var sprite := Sprite2D.new()
 	sprite.texture = DEAD_TREE_TEXTURES[variant]
-	var visual_scale := scale_factor * 0.68
+	var visual_scale := scale_factor * 0.86
 	sprite.position = Vector2(0, -float(sprite.texture.get_height()) * visual_scale * 0.5)
 	sprite.scale = Vector2.ONE * visual_scale
 	sprite.modulate = Color("#8b8576")
