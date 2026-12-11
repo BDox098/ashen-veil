@@ -270,7 +270,7 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
      const desired=Math.atan2(moveX,moveZ);
      let angle=desired-hero.rotation.y;
      angle=Math.atan2(Math.sin(angle),Math.cos(angle));
-     hero.rotation.y+=angle*(1-Math.exp(-7.0*dt));
+     hero.rotation.y+=angle*(1-Math.exp(-10.0*dt));
      walkPhase+=dt*10;
    }
    const stride=moving?Math.sin(walkPhase):0;
@@ -278,20 +278,22 @@ function collides(x,z){if(interior)return x<-3.6||x>3.6||z<-2.6||z>2.6;if(blocke
    leftArm.rotation.x=-stride*.34;rightArm.rotation.x=stride*.34;
    cloak.rotation.x=-.12+(moving?Math.sin(walkPhase*.5)*.045:0);
    hero.position.y=moving?Math.abs(Math.sin(walkPhase*2))*.035:0;
-   // Keep the camera naturally behind the knight with smooth turning.
+   // Genshin-style third-person follow: camera stays behind the knight,
+   // eases around turns, and keeps a stable focus on the character.
    const targetYaw=hero.rotation.y-Math.PI;
    let yawDelta=targetYaw-cameraYaw;
    yawDelta=Math.atan2(Math.sin(yawDelta),Math.cos(yawDelta));
-   // Heavy, damped follow: the camera eases behind the knight instead of snapping.
-   cameraYaw+=yawDelta*(1-Math.exp(-1.15*dt));
-   const target=new THREE.Vector3(hero.position.x,1.08,hero.position.z);
-   const distance=7.6, cameraHeight=4.65;
-   const desiredCamera=new THREE.Vector3(hero.position.x+Math.sin(cameraYaw)*distance,hero.position.y+cameraHeight,hero.position.z+Math.cos(cameraYaw)*distance);
-   // Spring-like lag: both camera position and focus ease toward the knight.
-   camera.position.lerp(desiredCamera,1-Math.exp(-4.4*dt));
-   if(!window.__ashenCameraFocus)window.__ashenCameraFocus=target.clone();
-   window.__ashenCameraFocus.lerp(target,1-Math.exp(-5.0*dt));
-   camera.lookAt(window.__ashenCameraFocus);
+   cameraYaw+=yawDelta*(1-Math.exp(-3.0*dt));
+   const target=new THREE.Vector3(hero.position.x,1.22,hero.position.z);
+   const distance=6.9, cameraHeight=4.15;
+   const desiredCamera=new THREE.Vector3(
+     hero.position.x+Math.sin(cameraYaw)*distance,
+     hero.position.y+cameraHeight,
+     hero.position.z+Math.cos(cameraYaw)*distance
+   );
+   // A single damped camera boom avoids the delayed, drifting look-at point.
+   camera.position.lerp(desiredCamera,1-Math.exp(-5.2*dt));
+   camera.lookAt(target);
    renderer.render(scene,camera);
  }
  tick();
