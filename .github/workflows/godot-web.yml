@@ -21,20 +21,22 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Import project resources
-        run: godot --headless --path godot --editor --quit
+      - name: Export Godot Web build
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: godot
+          presets_to_export: Web
+          use_preset_export_path: true
+          cache: true
 
-      - name: Export Web build
-        run: |
-          mkdir -p godot/build
-          godot --headless --path godot --export-release "Web" godot/build/index.html
-          touch godot/build/.nojekyll
+      - name: Add Pages marker
+        run: touch godot/build/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
