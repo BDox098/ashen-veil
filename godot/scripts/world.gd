@@ -110,7 +110,12 @@ func _build_ground() -> void:
 		patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(patch)
 
-	# Crisp, hand-clustered pixel details break up the broad ground planes.
+	# Clustered ground details create natural patches instead of an even scatter.
+	var detail_centers := [
+		Vector2(-1120, -430), Vector2(-820, 180), Vector2(-470, -520),
+		Vector2(-180, 520), Vector2(260, -360), Vector2(650, 420),
+		Vector2(1030, -120), Vector2(1120, 610)
+	]
 	for i in range(235):
 		var detail := Sprite2D.new()
 		var roll := rng.randf()
@@ -135,8 +140,22 @@ func _build_ground() -> void:
 		atlas.atlas = GROUND_DETAIL_ATLAS
 		atlas.region = Rect2(tile_index * 32, 0, 32, 32)
 		detail.texture = atlas
-		detail.position = _iso(rng.randf_range(-1330, 1330), rng.randf_range(-790, 790))
+		var logical_pos: Vector2
+		if rng.randf() < 0.78:
+			var center: Vector2 = detail_centers[rng.randi_range(0, detail_centers.size() - 1)]
+			logical_pos = center + Vector2(rng.randfn() * 105.0, rng.randfn() * 82.0)
+		else:
+			logical_pos = Vector2(rng.randf_range(-1330, 1330), rng.randf_range(-790, 790))
+		# Keep the main worn trail readable rather than burying it under foliage.
+		if logical_pos.x > -900.0 and logical_pos.x < 900.0:
+			var trail_y := 210.0 + sin((logical_pos.x + 900.0) / 60.0 * 0.23) * 85.0
+			if absf(logical_pos.y - trail_y) < 48.0:
+				logical_pos.y += 105.0 if logical_pos.y < trail_y else -105.0
+		detail.position = _iso(logical_pos.x, logical_pos.y)
 		detail.scale = Vector2.ONE * rng.randf_range(0.62, 1.08)
+		detail.rotation = rng.randf_range(-0.12, 0.12)
+		detail.flip_h = rng.randf() < 0.5
+		detail.modulate = Color(0.88, 0.91, 0.84, rng.randf_range(0.78, 1.0))
 		detail.z_index = -88
 		detail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(detail)
