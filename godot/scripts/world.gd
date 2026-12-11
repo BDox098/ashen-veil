@@ -159,15 +159,15 @@ func _build_ui() -> void:
 	note.add_theme_color_override("font_color", Color("#777d78"))
 	note.add_theme_font_size_override("font_size", 11)
 	layer.add_child(note)
-\tvar pad = touch_pad_script.new()
-\tpad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-\tpad.offset_left = 24
-\tpad.offset_top = -194
-\tpad.offset_right = 194
-\tpad.offset_bottom = -24
-\tpad.custom_minimum_size = Vector2(170, 170)
-\tlayer.add_child(pad)
-\tpad.move_changed.connect(player.set_touch_input)
+	var pad = touch_pad_script.new()
+	pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	pad.offset_left = 24
+	pad.offset_top = -194
+	pad.offset_right = 194
+	pad.offset_bottom = -24
+	pad.custom_minimum_size = Vector2(170, 170)
+	layer.add_child(pad)
+	pad.move_changed.connect(player.set_touch_input)
 
 func _process(_delta: float) -> void:
 	if mobile_hint:
