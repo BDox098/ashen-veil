@@ -745,12 +745,12 @@ function drawCityRoofAssemblies(){
  }
 }
 
-function drawCityBase(){
+// Детализированные пиксельные тайлы: трещины, сколы, зерно камня и деревянные волокна.\nfunction texturedTile(x,y,w,h,seed,kind='stone'){\n const palettes=kind==='wood'?['#49332e','#624438','#75513c','#38282a']:['#302d36','#393540','#45404a','#27232d'];\n const base=palettes[seed%palettes.length];R(x,y,w,h,base);\n // Верхний светлый край и нижняя тень создают объём отдельной плитки.\n R(x+1,y+1,w-2,1,'#c7b5a01c');R(x+1,y+h-2,w-2,1,'#08070b55');\n for(let i=0;i<5;i++){const px=x+2+((seed*13+i*17)%(Math.max(3,w-4))),py=y+2+((seed*7+i*11)%(Math.max(3,h-4)));R(px,py,1+(i%3),1,i%2?'#b7a69b20':'#0b090d38');}\n if(seed%4===0){g.strokeStyle='#17131b88';g.lineWidth=1;g.beginPath();g.moveTo(x+w*.65,y+2);g.lineTo(x+w*.55,y+h*.45);g.lineTo(x+w*.72,y+h*.7);g.stroke();R(x+w*.55,y+h*.45,3,1,'#b7a69b22');}\n}\nfunction drawCityBase(){
  g.setTransform(2,0,0,2,0,0);R(0,0,480,270,'#0d0b10');
  if(state=='city'){
   cityCam.x=Math.max(0,Math.min(CITY_W-480,p.x-240));cityCam.y=Math.max(0,Math.min(CITY_H-270,p.y-135));
   g.save();g.translate(-cityCam.x,-cityCam.y);
-  R(0,0,CITY_W,CITY_H,'#34313a');
+  R(0,0,CITY_W,CITY_H,'#34313a');\n  // Новый более выразительный тайловый слой мостовой: каждая плита имеет собственный рисунок.\n  for(let tx=0;tx<CITY_W;tx+=32)for(let ty=0;ty<CITY_H;ty+=24){texturedTile(tx,ty,30,22,Math.floor(tx/32)*19+Math.floor(ty/24)*31,'stone');if((tx+ty)%7===0){R(tx+5,ty+13,5,1,'#7f796f44');R(tx+7,ty+14,2,1,'#11101966')}}
   for(let x=0;x<CITY_W;x+=32)for(let y=0;y<CITY_H;y+=32){R(x,y,30,30,(Math.floor(x/32)+Math.floor(y/32))%3?'#393640':'#403c45');R(x,y,30,1,'#ffffff0b');R(x,y,1,30,'#ffffff08')}
   // Каменная мостовая: нерегулярные швы и потёртые плиты
   for(let x=8;x<CITY_W;x+=64)for(let y=8;y<CITY_H;y+=48){
