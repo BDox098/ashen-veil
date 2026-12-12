@@ -28,6 +28,21 @@ button:active{transform:translateY(1px)}
 #menu.title p:first-child{font-size:clamp(22px,6vw,44px);letter-spacing:.18em;color:#f0d9a8;text-shadow:0 2px 0 #5a1f24,0 0 18px #ff7a3099}
 #tip{margin:8px;text-align:center}
 @media (orientation:landscape){#tip{display:none}}
+
+/* ASHEN VEIL POLISH — clearer UI, stronger gothic atmosphere, mobile-safe buttons */
+#wrap{isolation:isolate;overflow:hidden;border:1px solid #342633;box-shadow:0 0 0 3px #09070b,0 0 38px #000,0 0 70px #32132366}
+#menu:not([hidden]){backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#menu.title{background:radial-gradient(ellipse at 50% 70%,#1d1018aa 0%,#0d0b1080 42%,#05040822 78%);}
+#menu.title p:first-child{font-family:Georgia,'Times New Roman',serif;font-weight:normal;text-shadow:0 2px 0 #12070b,0 0 7px #c34d4d66,0 0 26px #e8a45c44;animation:ash-title 5s ease-in-out infinite alternate}
+#menu button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease;letter-spacing:.02em;border-color:#a88b58;background:linear-gradient(180deg,#512a35ee,#24121bee);}
+#menu button:hover,#menu button:focus-visible{border-color:#f0d9a8;box-shadow:0 0 0 1px #c9a45c55,0 0 18px #b85b4b33;transform:translateY(-1px)}
+#menu button:active{transform:translateY(1px);box-shadow:inset 0 2px 5px #0009}
+#menu p{line-height:1.45;text-shadow:0 1px 3px #000}
+#menu.talk{border-top:1px solid #8e704855}
+#tip{color:#b9a9a0;font-size:12px;letter-spacing:.04em}
+@keyframes ash-title{from{filter:brightness(.92)}to{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){#menu.title p:first-child{animation:none}#menu button{transition:none}}
+@media(max-height:420px){#menu.title{padding-bottom:1%;gap:3px}#menu.title p:first-child{font-size:clamp(18px,5vh,30px)}button{padding:4px 10px}}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="960" height="540"></canvas><div id="menu"></div></div>
 <p id="tip">Поверните телефон горизонтально.</p>
